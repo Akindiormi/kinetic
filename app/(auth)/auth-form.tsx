@@ -55,6 +55,32 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
   }
 
+  async function resendConfirmation() {
+    if (!email.trim()) {
+      setMessage("Enter your email address first, then tap resend confirmation.");
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) throw error;
+      setMessage("If this account is awaiting confirmation, a new confirmation email has been sent. Check your inbox and spam folder.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "We couldn't resend the confirmation email. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="w-full max-w-[460px]">
       <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
@@ -73,6 +99,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {!busy && <ArrowUpRight size={17}/>}
         </button>
       </form>
+      {!isRegister && <button type="button" disabled={busy} onClick={resendConfirmation} className="mt-5 text-xs font-bold text-black/60 underline decoration-[#ee7640] underline-offset-4 disabled:opacity-50">Resend confirmation email</button>}
       <p className="mt-7 text-sm text-black/55">{isRegister ? "Already have an account?" : "New to KINETIC?"} <Link className="font-bold text-black underline decoration-[#ee7640] underline-offset-4" href={isRegister ? "/login" : "/register"}>{isRegister ? "Sign in" : "Create an account"}</Link></p>
       <p className="mt-10 text-xs leading-5 text-black/40">By continuing, you agree to the gym’s applicable terms and privacy notice. These will be published here once approved by the gym owner.</p>
     </div>
