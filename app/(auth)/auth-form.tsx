@@ -99,7 +99,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {!busy && <ArrowUpRight size={17}/>}
         </button>
       </form>
-      {!isRegister && <button type="button" disabled={busy} onClick={resendConfirmation} className="mt-5 text-xs font-bold text-black/60 underline decoration-[#ee7640] underline-offset-4 disabled:opacity-50">Resend confirmation email</button>}
+      {!isRegister && <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2"><Link href="/forgot-password" className="text-xs font-bold text-black/60 underline decoration-[#ee7640] underline-offset-4">Forgot password?</Link><button type="button" disabled={busy} onClick={resendConfirmation} className="text-xs font-bold text-black/60 underline decoration-[#ee7640] underline-offset-4 disabled:opacity-50">Resend confirmation email</button></div>}
       <p className="mt-7 text-sm text-black/55">{isRegister ? "Already have an account?" : "New to KINETIC?"} <Link className="font-bold text-black underline decoration-[#ee7640] underline-offset-4" href={isRegister ? "/login" : "/register"}>{isRegister ? "Sign in" : "Create an account"}</Link></p>
       <p className="mt-10 text-xs leading-5 text-black/40">By continuing, you agree to the gym’s applicable terms and privacy notice. These will be published here once approved by the gym owner.</p>
     </div>
