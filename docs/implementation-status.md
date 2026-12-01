@@ -23,13 +23,15 @@ Updated: 2026-11-27
 
 - [ ] Member application area — authenticated landing page only; profile, onboarding, bookings, workouts and membership actions are not implemented
 - [ ] Staff application area — placeholder workspace only; no operational workflows
-- [ ] Management application area — placeholder workspace only; no settings, reports or role-management interface
+- [x] Owner workspace shell with location list and first-location setup flow (requires the new owner-location migration)
+- [ ] Management reporting, staff role-management UI and gym policy settings
 - [ ] Public website — homepage sections only; dedicated classes, coaches, pricing, schedule, shop, about, reviews, contact, privacy and terms pages are not implemented
 
 ## Not yet implemented
 
 - [ ] Production Supabase environment variables and live auth verification on Vercel
-- [ ] Initial owner provisioning process and owner account
+- [x] Initial global owner account provisioned manually in the development project
+- [ ] Reviewed owner transfer and recovery workflow
 - [ ] Owner-managed role assignment interface and full permission matrix
 - [ ] Member onboarding, editable fitness profile and preferences
 - [ ] Membership plans, subscription lifecycle, payment provider and payment webhooks
@@ -43,6 +45,8 @@ Updated: 2026-11-27
 - [ ] Management reporting and analytics
 - [ ] Automated unit, integration, RLS and end-to-end tests
 - [ ] Production privacy, security, accessibility and performance review
+
+- [ ] Owner location bootstrap migration `202612010001_owner_location_bootstrap.sql` must be applied to Supabase before using the create-location form.
 
 ## Important
 
