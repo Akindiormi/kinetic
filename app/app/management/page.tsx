@@ -58,7 +58,7 @@ export default async function ManagementHomePage({
         <p className="mt-5 max-w-xl text-sm leading-7 text-black/55">Your owner workspace starts with the gym locations you manage. Operational tools will be enabled as the gym confirms its services, policies and staff permissions.</p>
 
         {params.setup === "created" && <p role="status" className="mt-6 rounded-2xl bg-green-50 p-4 text-sm text-green-800">Your gym location has been created and your owner access is linked to it.</p>}
-        {params.setup === "error" && <p role="alert" className="mt-6 rounded-2xl bg-red-50 p-4 text-sm text-red-800">We couldn't create that location. Check the timezone and make sure the new owner-location migration has been applied in Supabase.</p>}
+        {params.setup === "error" && <p role="alert" className="mt-6 rounded-2xl bg-red-50 p-4 text-sm text-red-800">We could not create that location. Check the timezone and make sure the new owner-location migration has been applied in Supabase.</p>}
         {params.setup === "missing-name" && <p role="alert" className="mt-6 rounded-2xl bg-red-50 p-4 text-sm text-red-800">Enter a gym location name to continue.</p>}
 
         <section className="mt-10">
@@ -81,8 +81,8 @@ export default async function ManagementHomePage({
           ) : (
             <div className="mt-5 rounded-[24px] border border-dashed border-black/20 bg-white p-7 md:p-9">
               <MapPin className="text-[#ee7640]" size={26}/>
-              <h3 className="display-font mt-5 text-2xl font-black tracking-[-.05em]">LET’S SET UP YOUR FIRST LOCATION.</h3>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-black/55">Use the gym’s real operating details. The timezone controls how class times, schedules and attendance are displayed.</p>
+              <h3 className="display-font mt-5 text-2xl font-black tracking-[-.05em]">LET US SET UP YOUR FIRST LOCATION.</h3>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-black/55">Use the gym&apos;s real operating details. The timezone controls how class times, schedules and attendance are displayed.</p>
               <form action={createLocationAction} className="mt-7 grid gap-4 md:max-w-2xl">
                 <label className="text-xs font-bold">GYM / LOCATION NAME
                   <input name="name" required maxLength={120} placeholder="Enter the gym&#39;s name" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-4 text-sm outline-none focus:border-[#ee7640]"/>
