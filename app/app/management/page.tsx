@@ -85,7 +85,7 @@ export default async function ManagementHomePage({
               <p className="mt-3 max-w-xl text-sm leading-6 text-black/55">Use the gym’s real operating details. The timezone controls how class times, schedules and attendance are displayed.</p>
               <form action={createLocationAction} className="mt-7 grid gap-4 md:max-w-2xl">
                 <label className="text-xs font-bold">GYM / LOCATION NAME
-                  <input name="name" required maxLength={120} placeholder="Enter the gym's name" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-4 text-sm outline-none focus:border-[#ee7640]"/>
+                  <input name="name" required maxLength={120} placeholder="Enter the gym&#39;s name" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-4 text-sm outline-none focus:border-[#ee7640]"/>
                 </label>
                 <label className="text-xs font-bold">TIMEZONE
                   <select name="timezone" defaultValue="America/New_York" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-4 text-sm outline-none focus:border-[#ee7640]">
