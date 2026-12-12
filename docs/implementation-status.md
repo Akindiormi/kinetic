@@ -21,7 +21,7 @@ Updated: 2026-12-12
 
 ## Partially implemented
 
-- [x] Member profile editing — name, phone, goals, preferred activities, experience level, availability and equipment preferences (requires migration/RLS already applied)\n- [ ] Member application area — bookings, workouts and membership actions are not implemented
+- [x] Member profile editing — name, phone, goals, preferred activities, experience level, availability and equipment preferences (requires migration/RLS already applied)\n- [x] Member class schedule and secure booking request UI (requires the class-booking migration and owner policy configuration)\n- [ ] Member application area — workouts and membership actions are not implemented
 - [ ] Staff application area — placeholder workspace only; no operational workflows
 - [x] Owner workspace shell with location list and first-location setup flow (requires the new owner-location migration)
 - [ ] Management reporting, staff role-management UI and gym policy settings
@@ -32,10 +32,10 @@ Updated: 2026-12-12
 - [ ] Production Supabase environment variables and live auth verification on Vercel
 - [x] Initial global owner account provisioned manually in the development project
 - [ ] Reviewed owner transfer and recovery workflow
-- [ ] Owner-managed role assignment interface and full permission matrix
+- [ ] Owner-managed role assignment interface and full permission matrix\n- [x] Owner class library and session scheduler UI (booking policy must be enabled separately)
 - [x] Editable member fitness profile and preferences\n- [ ] Guided member onboarding flow
 - [ ] Membership plans, subscription lifecycle, payment provider and payment webhooks
-- [ ] Booking capacity, cancellations, rescheduling, waitlist transaction logic
+- [x] Booking capacity enforcement and optional waitlist transaction RPC (migration created; apply and verify in Supabase)\n- [ ] Booking cancellation, rescheduling, waitlist promotion and owner booking-policy UI
 - [ ] Check-in workflows and offline/manual fallback
 - [ ] Trainer availability, assigned-member access, workouts, routines and trainer questions
 - [ ] Marketplace, inventory, reservations, orders and fulfillment
@@ -51,3 +51,11 @@ Updated: 2026-12-12
 ## Important
 
 The health endpoint checks only that the Next.js API process can respond. It does not prove that Supabase, payment, email or SMS services are configured. The database migrations have been applied to the development Supabase project, but the production Vercel environment and live authentication flow still need verification. Do not load real member data until the role matrix, RLS policies and security review are complete.
+
+
+## Class scheduling rollout note
+
+- Apply `supabase/migrations/202612120001_safe_class_booking.sql` in the Supabase SQL Editor before using online bookings.
+- The migration removes direct member insert/update access to booking and waitlist rows and adds the `book_class_session` RPC. It also adds owner/management policies for class and session management.
+- Online booking remains unavailable until the gym enables the `class_booking` row in `policy_settings` for the relevant location. The `configuration` JSON supports `waitlist_enabled` and `require_approval` booleans.
+- The owner scheduler currently asks for UTC session times. Location-timezone input conversion, coach assignment, booking policy UI, cancellation/rescheduling and waitlist promotion remain unfinished.
