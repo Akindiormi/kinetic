@@ -75,10 +75,10 @@ export default async function ClassManagementPage({
             <div className="flex items-center gap-3"><CalendarPlus className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">PUBLISH THE SCHEDULE</p><h2 className="display-font mt-1 text-2xl font-black">SCHEDULE SESSION</h2></div></div>
             <form action={createSessionAction} className="mt-6 grid gap-4">
               <label className="text-xs font-bold">CLASS TYPE<select name="class_id" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm">{classes.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
-              <label className="text-xs font-bold">START DATE AND TIME<input name="starts_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
-              <label className="text-xs font-bold">END DATE AND TIME<input name="ends_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <label className="text-xs font-bold">START DATE AND TIME (UTC)<input name="starts_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <label className="text-xs font-bold">END DATE AND TIME (UTC)<input name="ends_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
               <label className="text-xs font-bold">CAPACITY OVERRIDE <span className="font-normal text-black/40">(OPTIONAL)</span><input name="capacity_override" type="number" min="1" max="500" placeholder="Use class default" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
-              <p className="text-xs leading-5 text-black/45">Date and time are interpreted in the browser's local timezone and stored as an exact timestamp. Coach assignment will be added with trainer management.</p>
+              <p className="text-xs leading-5 text-black/45">Enter session times in UTC for now. Location-timezone conversion and coach assignment will be added in the next scheduling pass.</p>
               <button disabled={!classes.length} className="orange-button pill inline-flex items-center justify-center gap-2 px-5 py-4 text-xs font-extrabold disabled:opacity-40">PUBLISH SESSION <CalendarPlus size={15}/></button>
               {!classes.length && <p className="text-xs text-amber-700">Create a class type first.</p>}
             </form>
