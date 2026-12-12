@@ -1,6 +1,6 @@
 # KINETIC implementation status
 
-Updated: 2026-11-27
+Updated: 2026-12-12
 
 ## Completed foundation
 
@@ -21,7 +21,7 @@ Updated: 2026-11-27
 
 ## Partially implemented
 
-- [ ] Member application area — authenticated landing page only; profile, onboarding, bookings, workouts and membership actions are not implemented
+- [x] Member profile editing — name, phone, goals, preferred activities, experience level, availability and equipment preferences (requires migration/RLS already applied)\n- [ ] Member application area — bookings, workouts and membership actions are not implemented
 - [ ] Staff application area — placeholder workspace only; no operational workflows
 - [x] Owner workspace shell with location list and first-location setup flow (requires the new owner-location migration)
 - [ ] Management reporting, staff role-management UI and gym policy settings
@@ -33,7 +33,7 @@ Updated: 2026-11-27
 - [x] Initial global owner account provisioned manually in the development project
 - [ ] Reviewed owner transfer and recovery workflow
 - [ ] Owner-managed role assignment interface and full permission matrix
-- [ ] Member onboarding, editable fitness profile and preferences
+- [x] Editable member fitness profile and preferences\n- [ ] Guided member onboarding flow
 - [ ] Membership plans, subscription lifecycle, payment provider and payment webhooks
 - [ ] Booking capacity, cancellations, rescheduling, waitlist transaction logic
 - [ ] Check-in workflows and offline/manual fallback
