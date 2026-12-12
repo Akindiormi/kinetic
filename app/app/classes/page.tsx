@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { bookSessionAction } from "./actions";
+
+type SessionRow = {
+  id: string;
+  starts_at: string;
+  ends_at: string;
+  status: string;
+  capacity_override: number | null;
+  classes: { title: string; description: string | null; capacity: number | null; locations: { name: string; timezone: string } | null } | null;
+};
+
+export default async function MemberClassesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ booking?: string }>;
+}) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const [{ data: rows }, { data: myBookings }] = await Promise.all([
+    supabase.from("class_sessions").select("id,starts_at,ends_at,status,capacity_override,classes!inner(title,description,capacity,locations(name,timezone))").eq("status", "scheduled").gte("starts_at", new Date().toISOString()).order("starts_at").limit(50),
+    supabase.from("bookings").select("session_id,status").eq("user_id", user.id).in("status", ["requested","confirmed","attended"]),
+  ]);
+  const sessions = (rows ?? []) as unknown as SessionRow[];
+  const bookingMap = new Map((myBookings ?? []).map((b) => [b.session_id, b.status]));
+  const params = await searchParams;
+  const messages: Record<string, {text:string; tone:string}> = {
+    confirmed: {text:"Your place is confirmed. We look forward to seeing you.",tone:"bg-green-50 text-green-800"},
+    requested: {text:"Your booking request has been sent for gym approval.",tone:"bg-amber-50 text-amber-800"},
+    waitlisted: {text:"You have been added to the waitlist for this session.",tone:"bg-amber-50 text-amber-800"},
+    disabled: {text:"Online booking has not been enabled by this gym yet.",tone:"bg-[#fff4ed] text-[#9b4b25]"},
+    full: {text:"This session is full and the waitlist is not enabled.",tone:"bg-amber-50 text-amber-800"},
+    exists: {text:"You already have an active booking for this session.",tone:"bg-blue-50 text-blue-800"},
+    error: {text:"We could not complete that booking. Please try again.",tone:"bg-red-50 text-red-800"},
+    invalid: {text:"Choose a session to continue.",tone:"bg-amber-50 text-amber-800"},
+  };
+  const notice = params.booking ? messages[params.booking] : null;
+
+  return (
+    <main className="min-h-screen bg-[#f3f2ef]">
+      <header className="border-b border-black/10 bg-[#faf9f7]"><div className="container-wide flex h-20 items-center justify-between"><Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><Link href="/app" className="text-xs font-bold">MY SPACE</Link></div></header>
+      <div className="container-wide py-9 md:py-12">
+        <Link href="/app" className="inline-flex items-center gap-2 text-xs font-bold text-black/50"><ArrowLeft size={14}/> MEMBER HOME</Link>
+        <section className="mt-7 rounded-[30px] bg-[#161616] p-7 text-white md:p-10"><p className="section-label text-[#ee7640]">YOUR TRAINING CALENDAR</p><h1 className="display-font mt-3 text-4xl font-black tracking-[-.08em] md:text-6xl">FIND YOUR<br/>NEXT SESSION<span className="text-[#ee7640]">.</span></h1><p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Explore upcoming classes published by your gym. Booking availability and waitlist access are controlled by your gym.</p></section>
+        {notice && <p role="status" className={`mt-5 rounded-2xl p-4 text-sm ${notice.tone}`}>{notice.text}</p>}
+        <div className="mt-8 flex items-center gap-3"><CalendarDays className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">UPCOMING</p><h2 className="display-font text-2xl font-black">AVAILABLE SESSIONS</h2></div></div>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {sessions.length ? sessions.map((session) => {
+            const cls = session.classes;
+            const booked = bookingMap.get(session.id);
+            const capacity = session.capacity_override ?? cls?.capacity;
+            return <article key={session.id} className="rounded-[24px] bg-white p-6">
+              <div className="flex items-start justify-between gap-3"><div><p className="section-label text-[#ee7640]">{cls?.locations?.name ?? "GYM SESSION"}</p><h3 className="display-font mt-2 text-2xl font-black tracking-[-.05em]">{cls?.title ?? "Class"}</h3></div><span className="rounded-full bg-[#f3f2ef] px-3 py-2 text-xs font-bold">{capacity ? `Capacity ${capacity}` : "Open capacity"}</span></div>
+              {cls?.description && <p className="mt-3 text-sm leading-6 text-black/55">{cls.description}</p>}
+              <div className="mt-5 flex flex-wrap gap-4 text-xs text-black/55"><span className="inline-flex items-center gap-2"><CalendarDays size={14}/>{new Date(session.starts_at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span><span className="inline-flex items-center gap-2"><Clock3 size={14}/>{new Date(session.starts_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} – {new Date(session.ends_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</span></div>
+              <div className="mt-6 border-t border-black/10 pt-4">{booked ? <p className="text-xs font-bold text-green-700">YOUR STATUS: {booked.toUpperCase()}</p> : <form action={bookSessionAction}><input type="hidden" name="session_id" value={session.id}/><button className="orange-button pill w-full px-5 py-3.5 text-xs font-extrabold">REQUEST A PLACE</button></form>}</div>
+            </article>;
+          }) : <div className="rounded-[24px] bg-white p-8 md:col-span-2"><h3 className="font-bold">No upcoming sessions yet.</h3><p className="mt-2 text-sm text-black/50">Your gym has not published a schedule. Check back when new classes are added.</p></div>}
+        </div>
+      </div>
+    </main>
+  );
+}
