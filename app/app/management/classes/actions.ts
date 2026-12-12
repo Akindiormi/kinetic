@@ -1,0 +1,57 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
+
+async function requireManager() {
+  const { user, roles } = await getCurrentUserRoles();
+  if (!user) redirect("/login");
+  if (!hasAnyRole(roles, ["owner", "management"])) redirect("/app");
+  return createClient();
+}
+
+export async function createClassAction(formData: FormData) {
+  const supabase = await requireManager();
+  const locationId = String(formData.get("location_id") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const rawCapacity = String(formData.get("capacity") ?? "").trim();
+  const capacity = rawCapacity ? Number(rawCapacity) : null;
+  if (!locationId || !title || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 500))) {
+    redirect("/app/management/classes?result=invalid");
+  }
+  const { error } = await supabase.from("classes").insert({
+    location_id: locationId, title, description: description || null, capacity,
+  });
+  if (error) redirect("/app/management/classes?result=error");
+  revalidatePath("/app/management/classes");
+  redirect("/app/management/classes?result=class-created");
+}
+
+export async function createSessionAction(formData: FormData) {
+  const supabase = await requireManager();
+  const classId = String(formData.get("class_id") ?? "");
+  const startsAt = new Date(String(formData.get("starts_at") ?? ""));
+  const endsAt = new Date(String(formData.get("ends_at") ?? ""));
+  const coachId = String(formData.get("coach_id") ?? "").trim();
+  const rawCapacity = String(formData.get("capacity_override") ?? "").trim();
+  const capacity = rawCapacity ? Number(rawCapacity) : null;
+  if (!classId || Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) ||
+      endsAt <= startsAt || startsAt <= new Date() ||
+      (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 500))) {
+    redirect("/app/management/classes?result=invalid");
+  }
+  const { error } = await supabase.from("class_sessions").insert({
+    class_id: classId,
+    starts_at: startsAt.toISOString(),
+    ends_at: endsAt.toISOString(),
+    coach_id: coachId || null,
+    capacity_override: capacity,
+  });
+  if (error) redirect("/app/management/classes?result=session-error");
+  revalidatePath("/app/management/classes");
+  revalidatePath("/app/classes");
+  redirect("/app/management/classes?result=session-created");
+}
