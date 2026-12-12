@@ -1,0 +1,97 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowLeft, CalendarPlus, Plus, Clock3 } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
+import { createClassAction, createSessionAction } from "./actions";
+
+type ClassRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  capacity: number | null;
+  locations: { name: string } | null;
+};
+
+export default async function ClassManagementPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ result?: string }>;
+}) {
+  const { user, roles } = await getCurrentUserRoles();
+  if (!user) redirect("/login");
+  if (!hasAnyRole(roles, ["owner", "management"])) redirect("/app");
+  const supabase = await createClient();
+  const [{ data: locations }, { data: classRows }, { data: sessions }] = await Promise.all([
+    supabase.from("locations").select("id,name,timezone").eq("is_active", true).order("name"),
+    supabase.from("classes").select("id,title,description,capacity,locations(name)").order("title"),
+    supabase.from("class_sessions").select("id,class_id,starts_at,ends_at,status,capacity_override,classes(title)").gte("starts_at", new Date().toISOString()).order("starts_at").limit(30),
+  ]);
+  const classes = (classRows ?? []) as unknown as ClassRow[];
+  const params = await searchParams;
+  const resultMessages: Record<string, string> = {
+    "class-created": "Class type created.",
+    "session-created": "Session scheduled.",
+    invalid: "Check the details. Sessions must end after they start and be scheduled in the future.",
+    error: "The class could not be created. Check your location access.",
+    "session-error": "The session could not be scheduled. Check the selected class and your access.",
+  };
+
+  return (
+    <main className="min-h-screen bg-[#f3f2ef]">
+      <header className="border-b border-black/10 bg-[#faf9f7]">
+        <div className="container-wide flex h-20 items-center justify-between">
+          <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
+          <span className="section-label rounded-full bg-[#161616] px-4 py-2 text-white">OWNER WORKSPACE</span>
+        </div>
+      </header>
+      <div className="container-wide py-9 md:py-12">
+        <Link href="/app/management" className="inline-flex items-center gap-2 text-xs font-bold text-black/50"><ArrowLeft size={14}/> MANAGEMENT</Link>
+        <section className="mt-7 rounded-[30px] bg-[#161616] p-7 text-white md:p-10">
+          <p className="section-label text-[#ee7640]">SCHEDULE CONTROL</p>
+          <h1 className="display-font mt-3 text-4xl font-black tracking-[-.08em] md:text-6xl">CLASSES<br/>AND SESSIONS<span className="text-[#ee7640]">.</span></h1>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Create the class types your gym offers, then publish upcoming sessions. Capacity can be set per class or overridden for an individual session.</p>
+        </section>
+        {params.result && resultMessages[params.result] && <p role="status" className="mt-5 rounded-2xl bg-white p-4 text-sm">{resultMessages[params.result]}</p>}
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <section className="rounded-[26px] bg-white p-6 md:p-8">
+            <div className="flex items-center gap-3"><Plus className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">CLASS LIBRARY</p><h2 className="display-font mt-1 text-2xl font-black">CREATE A CLASS</h2></div></div>
+            <form action={createClassAction} className="mt-6 grid gap-4">
+              <label className="text-xs font-bold">LOCATION<select name="location_id" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm">{(locations ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+              <label className="text-xs font-bold">CLASS NAME<input name="title" required maxLength={100} placeholder="Strength and conditioning" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <label className="text-xs font-bold">DESCRIPTION<textarea name="description" rows={3} maxLength={1000} placeholder="What should members know about this class?" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <label className="text-xs font-bold">DEFAULT CAPACITY <span className="font-normal text-black/40">(OPTIONAL)</span><input name="capacity" type="number" min="1" max="500" placeholder="Leave blank for no set limit" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <button disabled={!locations?.length} className="orange-button pill inline-flex items-center justify-center gap-2 px-5 py-4 text-xs font-extrabold disabled:opacity-40">CREATE CLASS <Plus size={15}/></button>
+              {!locations?.length && <p className="text-xs text-amber-700">Create an active gym location before adding classes.</p>}
+            </form>
+            <div className="mt-8 border-t border-black/10 pt-6">
+              <h3 className="text-sm font-bold">CLASS TYPES</h3>
+              <div className="mt-3 space-y-2">
+                {classes.length ? classes.map((item) => <div key={item.id} className="rounded-2xl bg-[#f7f6f3] p-4"><div className="flex justify-between gap-3"><span className="text-sm font-bold">{item.title}</span><span className="text-xs text-black/45">{item.capacity ? `Up to ${item.capacity}` : "No default capacity"}</span></div><p className="mt-1 text-xs text-black/45">{item.locations?.name ?? "Location not set"}</p>{item.description && <p className="mt-2 text-xs leading-5 text-black/55">{item.description}</p>}</div>) : <p className="text-sm text-black/45">No classes have been created yet.</p>}
+              </div>
+            </div>
+          </section>
+          <section className="rounded-[26px] bg-white p-6 md:p-8">
+            <div className="flex items-center gap-3"><CalendarPlus className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">PUBLISH THE SCHEDULE</p><h2 className="display-font mt-1 text-2xl font-black">SCHEDULE SESSION</h2></div></div>
+            <form action={createSessionAction} className="mt-6 grid gap-4">
+              <label className="text-xs font-bold">CLASS TYPE<select name="class_id" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm">{classes.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+              <label className="text-xs font-bold">START DATE AND TIME<input name="starts_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <label className="text-xs font-bold">END DATE AND TIME<input name="ends_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <label className="text-xs font-bold">CAPACITY OVERRIDE <span className="font-normal text-black/40">(OPTIONAL)</span><input name="capacity_override" type="number" min="1" max="500" placeholder="Use class default" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
+              <p className="text-xs leading-5 text-black/45">Date and time are interpreted in the browser's local timezone and stored as an exact timestamp. Coach assignment will be added with trainer management.</p>
+              <button disabled={!classes.length} className="orange-button pill inline-flex items-center justify-center gap-2 px-5 py-4 text-xs font-extrabold disabled:opacity-40">PUBLISH SESSION <CalendarPlus size={15}/></button>
+              {!classes.length && <p className="text-xs text-amber-700">Create a class type first.</p>}
+            </form>
+            <div className="mt-8 border-t border-black/10 pt-6">
+              <h3 className="text-sm font-bold">UPCOMING SESSIONS</h3>
+              <div className="mt-3 space-y-2">
+                {(sessions ?? []).length ? (sessions ?? []).map((s) => <div key={s.id} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f7f6f3] p-4"><div><p className="text-sm font-bold">{(s.classes as {title?:string} | null)?.title ?? "Class"}</p><p className="mt-1 text-xs text-black/45">{new Date(s.starts_at).toLocaleString("en-US", {dateStyle:"medium",timeStyle:"short"})}</p></div><span className="text-xs text-black/45">{s.status}</span></div>) : <p className="text-sm text-black/45">No upcoming sessions have been published.</p>}
+              </div>
+            </div>
+          </section>
+        </div>
+        <p className="mt-6 flex items-center gap-2 text-xs text-black/45"><Clock3 size={14}/> Online booking remains disabled until the gym owner enables the class booking policy.</p>
+      </div>
+    </main>
+  );
+}
