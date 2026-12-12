@@ -100,3 +100,32 @@ drop policy if exists "waitlist_self_insert" on public.waitlist_entries;
 
 revoke all on function public.book_class_session(uuid) from public;
 grant execute on function public.book_class_session(uuid) to authenticated;
+
+-- Owner and management controls for publishing class types and scheduled sessions.
+create policy "classes_management_insert" on public.classes
+for insert to authenticated
+with check (public.has_location_role(location_id, array['owner','management']));
+create policy "classes_management_update" on public.classes
+for update to authenticated
+using (public.has_location_role(location_id, array['owner','management']))
+with check (public.has_location_role(location_id, array['owner','management']));
+create policy "classes_management_delete" on public.classes
+for delete to authenticated
+using (public.has_location_role(location_id, array['owner','management']));
+
+create policy "sessions_management_insert" on public.class_sessions
+for insert to authenticated
+with check (
+  exists (select 1 from public.classes c
+    where c.id = class_id and public.has_location_role(c.location_id, array['owner','management']))
+);
+create policy "sessions_management_update" on public.class_sessions
+for update to authenticated
+using (exists (select 1 from public.classes c
+  where c.id = class_id and public.has_location_role(c.location_id, array['owner','management'])))
+with check (exists (select 1 from public.classes c
+  where c.id = class_id and public.has_location_role(c.location_id, array['owner','management'])));
+create policy "sessions_management_delete" on public.class_sessions
+for delete to authenticated
+using (exists (select 1 from public.classes c
+  where c.id = class_id and public.has_location_role(c.location_id, array['owner','management'])));
