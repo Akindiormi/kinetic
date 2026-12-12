@@ -13,7 +13,7 @@ export async function decideBookingAction(formData: FormData) {
   }
   const { user, roles } = await getCurrentUserRoles();
   if (!user) redirect("/login");
-  if (!hasAnyRole(roles, ["owner", "management", "reception", "trainer"])) redirect("/app");
+  if (!hasAnyRole(roles, ["owner", "management", "reception"])) redirect("/app");
   const supabase = await createClient();
   const { error } = await supabase.rpc("decide_class_booking", {
     p_booking_id: bookingId,
