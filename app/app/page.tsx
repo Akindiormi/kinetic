@@ -56,7 +56,7 @@ export default async function MemberHomePage({
         </section>
 
         {params.profile === "saved" && <p role="status" className="mt-5 rounded-2xl bg-green-50 p-4 text-sm text-green-800">Your profile and training preferences have been saved.</p>}
-        {params.profile === "error" && <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm text-red-800">We couldn't save your profile. Please try again.</p>}
+        {params.profile === "error" && <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm text-red-800">We could not save your profile. Please try again.</p>}
         {params.profile === "invalid" && <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Please enter your name and choose a valid experience level.</p>}
 
         <div className="mt-9 grid gap-8 lg:grid-cols-[1.25fr_.75fr]">
