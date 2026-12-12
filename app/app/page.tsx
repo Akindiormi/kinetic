@@ -62,7 +62,7 @@ export default async function MemberHomePage({
         <div className="mt-9 grid gap-8 lg:grid-cols-[1.25fr_.75fr]">
           <section className="rounded-[26px] bg-white p-6 md:p-8">
             <div className="flex items-center gap-3"><UserRound className="text-[#ee7640]" size={22}/><div><p className="section-label text-[#ee7640]">MEMBER PROFILE</p><h2 className="display-font mt-1 text-2xl font-black tracking-[-.06em]">MAKE IT YOURS.</h2></div></div>
-            <p className="mt-3 text-sm leading-6 text-black/50">These details help your gym understand your goals and preferences. You can update them whenever they change.</p>
+            <p className="mt-3 text-sm leading-6 text-black/50">These details help your gym understand your goals and preferences. You can update them any time they change.</p>
             <form action={saveMemberProfileAction} className="mt-7 grid gap-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-xs font-bold">FULL NAME<input name="full_name" required maxLength={120} defaultValue={profile?.full_name ?? displayName} className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
