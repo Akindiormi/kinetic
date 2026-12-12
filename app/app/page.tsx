@@ -1,20 +1,34 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { ArrowUpRight, CalendarDays, CircleUserRound, LogOut } from "lucide-react";
+import { saveMemberProfileAction } from "./profile-actions";
+import { ArrowUpRight, CalendarDays, CircleUserRound, LogOut, Target, UserRound, Dumbbell } from "lucide-react";
 
-export default async function MemberHomePage() {
+export default async function MemberHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ profile?: string }>;
+}) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
-  const { data: roleRows } = await supabase.from("role_assignments").select("role").eq("user_id", user.id);
+  const [{ data: profile }, { data: preferences }, { data: roleRows }] = await Promise.all([
+    supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle(),
+    supabase.from("member_preferences").select("goals, preferred_activities, experience_level, available_time, equipment_preferences").eq("user_id", user.id).maybeSingle(),
+    supabase.from("role_assignments").select("role").eq("user_id", user.id),
+  ]);
   const roles = (roleRows ?? []).map((row) => row.role as string);
   if (roles.includes("owner") || roles.includes("management")) redirect("/app/management");
   if (roles.some((role) => ["trainer", "reception", "staff"].includes(role))) redirect("/app/staff");
 
   const displayName = profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "there";
+  const params = await searchParams;
+  const goals = Array.isArray(preferences?.goals) ? preferences.goals.join(", ") : "";
+  const activities = Array.isArray(preferences?.preferred_activities) ? preferences.preferred_activities.join(", ") : "";
+  const equipment = Array.isArray(preferences?.equipment_preferences) ? preferences.equipment_preferences.join(", ") : "";
+  const time = preferences?.available_time && typeof preferences.available_time === "object" ? preferences.available_time as { days?: string[]; preferred_time?: string } : {};
+  const days = Array.isArray(time.days) ? time.days.join(", ") : "";
 
   async function signOut() {
     "use server";
@@ -23,5 +37,56 @@ export default async function MemberHomePage() {
     redirect("/login");
   }
 
-  return <main className="min-h-screen bg-[#faf9f7]"><header className="border-b border-black/10"><div className="container-wide flex h-20 items-center justify-between"><Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><form action={signOut}><button className="flex items-center gap-2 text-xs font-bold"><LogOut size={16}/> SIGN OUT</button></form></div></header><div className="container-wide py-12 md:py-20"><p className="section-label text-[#ee7640]">YOUR KINETIC SPACE</p><h1 className="display-font mt-4 text-4xl font-black tracking-[-.07em] md:text-6xl">GOOD TO HAVE<br/>YOU HERE, {String(displayName).split(" ")[0].toUpperCase()}.</h1><p className="mt-6 max-w-xl text-sm leading-7 text-black/55">Your account is ready. As the gym confirms its services and policies, your membership, classes, and training tools will appear here.</p><div className="mt-12 grid gap-4 md:grid-cols-3"><div className="rounded-[24px] bg-white p-7"><CircleUserRound className="text-[#ee7640]" size={24}/><h2 className="mt-6 font-bold">Your profile</h2><p className="mt-2 text-sm leading-6 text-black/50">Your personal details and fitness preferences will live here.</p><span className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-black/40">COMING NEXT <ArrowUpRight size={14}/></span></div><div className="rounded-[24px] bg-white p-7"><CalendarDays className="text-[#ee7640]" size={24}/><h2 className="mt-6 font-bold">Classes and sessions</h2><p className="mt-2 text-sm leading-6 text-black/50">Explore the schedule and manage bookings when enabled by the gym.</p><span className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-black/40">COMING NEXT <ArrowUpRight size={14}/></span></div><div className="rounded-[24px] bg-[#161616] p-7 text-white"><div className="display-font text-3xl font-black text-[#ee7640]">01</div><h2 className="mt-6 font-bold">Your next step</h2><p className="mt-2 text-sm leading-6 text-white/55">We’ll add onboarding so you can set goals and preferences that suit you.</p></div></div><p className="mt-10 text-xs text-black/35">Signed in as {user.email}</p></div></main>;
+  return (
+    <main className="min-h-screen bg-[#f3f2ef]">
+      <header className="border-b border-black/10 bg-[#faf9f7]">
+        <div className="container-wide flex h-20 items-center justify-between">
+          <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
+          <form action={signOut}><button className="flex items-center gap-2 text-xs font-bold"><LogOut size={16}/> SIGN OUT</button></form>
+        </div>
+      </header>
+
+      <div className="container-wide py-10 md:py-14">
+        <section className="overflow-hidden rounded-[30px] bg-[#161616] p-7 text-white md:p-10">
+          <p className="section-label text-[#ee7640]">YOUR KINETIC SPACE</p>
+          <div className="mt-4 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+            <div><h1 className="display-font text-4xl font-black leading-[1.08] tracking-[-.08em] md:text-6xl">GOOD TO HAVE<br/>YOU HERE, {String(displayName).split(" ")[0].toUpperCase()}<span className="text-[#ee7640]">.</span></h1><p className="mt-5 max-w-xl text-sm leading-7 text-white/55">Your training space starts with what matters to you. Set your preferences so your gym can shape a more useful experience around your routine.</p></div>
+            <div className="rounded-[22px] border border-white/15 p-5"><CircleUserRound className="text-[#ee7640]" size={24}/><p className="mt-4 text-xs text-white/45">SIGNED IN AS</p><p className="mt-1 max-w-[230px] break-all text-sm font-semibold">{user.email}</p></div>
+          </div>
+        </section>
+
+        {params.profile === "saved" && <p role="status" className="mt-5 rounded-2xl bg-green-50 p-4 text-sm text-green-800">Your profile and training preferences have been saved.</p>}
+        {params.profile === "error" && <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm text-red-800">We couldn't save your profile. Please try again.</p>}
+        {params.profile === "invalid" && <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Please enter your name and choose a valid experience level.</p>}
+
+        <div className="mt-9 grid gap-8 lg:grid-cols-[1.25fr_.75fr]">
+          <section className="rounded-[26px] bg-white p-6 md:p-8">
+            <div className="flex items-center gap-3"><UserRound className="text-[#ee7640]" size={22}/><div><p className="section-label text-[#ee7640]">MEMBER PROFILE</p><h2 className="display-font mt-1 text-2xl font-black tracking-[-.06em]">MAKE IT YOURS.</h2></div></div>
+            <p className="mt-3 text-sm leading-6 text-black/50">These details help your gym understand your goals and preferences. You can update them whenever they change.</p>
+            <form action={saveMemberProfileAction} className="mt-7 grid gap-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="text-xs font-bold">FULL NAME<input name="full_name" required maxLength={120} defaultValue={profile?.full_name ?? displayName} className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
+                <label className="text-xs font-bold">PHONE (OPTIONAL)<input name="phone" type="tel" maxLength={30} defaultValue={profile?.phone ?? ""} className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
+              </div>
+              <label className="text-xs font-bold">YOUR FITNESS GOALS <span className="font-normal text-black/40">(SEPARATE WITH COMMAS)</span><input name="goals" defaultValue={goals} placeholder="Build strength, improve mobility, feel fitter" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
+              <label className="text-xs font-bold">ACTIVITIES YOU ENJOY<input name="preferred_activities" defaultValue={activities} placeholder="Strength training, cycling, yoga" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="text-xs font-bold">EXPERIENCE LEVEL<select name="experience_level" defaultValue={preferences?.experience_level ?? ""} className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"><option value="">Choose level</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+                <label className="text-xs font-bold">PREFERRED TRAINING TIME<input name="available_time" defaultValue={time.preferred_time ?? ""} placeholder="Mornings, after work..." className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
+              </div>
+              <label className="text-xs font-bold">DAYS THAT WORK FOR YOU<input name="available_days" defaultValue={days} placeholder="Monday, Wednesday, Saturday" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
+              <label className="text-xs font-bold">EQUIPMENT PREFERENCES<input name="equipment_preferences" defaultValue={equipment} placeholder="Free weights, resistance bands, machines" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm outline-none focus:border-[#ee7640]"/></label>
+              <button className="orange-button pill inline-flex items-center justify-center gap-3 px-6 py-4 text-xs font-extrabold">SAVE MY PROFILE <ArrowUpRight size={16}/></button>
+            </form>
+          </section>
+
+          <aside className="space-y-4">
+            <article className="rounded-[26px] bg-[#ee7640] p-7 text-white"><Target size={25}/><p className="section-label mt-7 text-white/70">YOUR DIRECTION</p><h2 className="display-font mt-3 text-3xl font-black leading-tight tracking-[-.06em]">PROGRESS THAT FITS YOUR LIFE.</h2><p className="mt-4 text-sm leading-6 text-white/80">Your goals are personal. KINETIC is designed to support steady progress without comparison or pressure.</p></article>
+            <article className="rounded-[26px] bg-white p-7"><CalendarDays className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">Classes and sessions</h2><p className="mt-2 text-sm leading-6 text-black/50">Your class schedule and booking tools will appear here once the gym publishes its sessions and booking policies.</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-black/35">SCHEDULE MODULE NEXT <ArrowUpRight size={14}/></span></article>
+            <article className="rounded-[26px] bg-white p-7"><Dumbbell className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">Training that travels</h2><p className="mt-2 text-sm leading-6 text-black/50">Your saved preferences can guide future gym and away-from-gym training recommendations.</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-black/35">WORKOUTS MODULE NEXT <ArrowUpRight size={14}/></span></article>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
 }
