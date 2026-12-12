@@ -53,6 +53,7 @@ export default async function ClassManagementPage({
           <p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Create the class types your gym offers, then publish upcoming sessions. Capacity can be set per class or overridden for an individual session.</p>
         </section>
         {params.result && resultMessages[params.result] && <p role="status" className="mt-5 rounded-2xl bg-white p-4 text-sm">{resultMessages[params.result]}</p>}
+        <div className="mt-6"><Link href="/app/management/classes/policies" className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-3 text-xs font-bold">MANAGE BOOKING POLICIES <ArrowLeft size={14}/></Link></div>
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <section className="rounded-[26px] bg-white p-6 md:p-8">
             <div className="flex items-center gap-3"><Plus className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">CLASS LIBRARY</p><h2 className="display-font mt-1 text-2xl font-black">CREATE A CLASS</h2></div></div>
