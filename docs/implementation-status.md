@@ -35,7 +35,7 @@ Updated: 2026-12-12
 - [ ] Owner-managed role assignment interface and full permission matrix\n- [x] Owner class library and session scheduler UI (booking policy must be enabled separately)
 - [x] Editable member fitness profile and preferences\n- [ ] Guided member onboarding flow
 - [ ] Membership plans, subscription lifecycle, payment provider and payment webhooks
-- [x] Booking capacity enforcement and optional waitlist transaction RPC (migration created; apply and verify in Supabase)\n- [ ] Booking cancellation, rescheduling, waitlist promotion and owner booking-policy UI
+- [x] Booking capacity enforcement and optional waitlist transaction RPC (migration created; apply and verify in Supabase)\n- [x] Owner class booking policy controls (enable/disable, approval, waitlist, cancellation cutoff)\n- [x] Member booking history and policy-aware cancellation workflow (requires cancellation migration)\n- [ ] Booking rescheduling and automatic waitlist promotion
 - [ ] Check-in workflows and offline/manual fallback
 - [ ] Trainer availability, assigned-member access, workouts, routines and trainer questions
 - [ ] Marketplace, inventory, reservations, orders and fulfillment
@@ -59,3 +59,5 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - The migration removes direct member insert/update access to booking and waitlist rows and adds the `book_class_session` RPC. It also adds owner/management policies for class and session management.
 - Online booking remains unavailable until the gym enables the `class_booking` row in `policy_settings` for the relevant location. The `configuration` JSON supports `waitlist_enabled` and `require_approval` booleans.
 - The owner scheduler currently asks for UTC session times. Location-timezone input conversion, coach assignment, booking policy UI, cancellation/rescheduling and waitlist promotion remain unfinished.
+
+- Apply `supabase/migrations/202612120002_class_booking_cancellation.sql` after the safe booking migration to enable policy-aware member cancellations.
