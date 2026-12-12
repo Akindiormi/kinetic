@@ -24,7 +24,7 @@ export default async function StaffBookingsPage({
 }) {
   const { user, roles } = await getCurrentUserRoles();
   if (!user) redirect("/login");
-  if (!hasAnyRole(roles, ["owner", "management", "reception", "trainer"])) redirect("/app");
+  if (!hasAnyRole(roles, ["owner", "management", "reception"])) redirect("/app");
   const supabase = await createClient();
   const [{ data }, params] = await Promise.all([
     supabase.from("bookings")
