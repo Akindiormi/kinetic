@@ -61,3 +61,12 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - The owner scheduler currently asks for UTC session times. Location-timezone input conversion, coach assignment, booking policy UI, cancellation/rescheduling and waitlist promotion remain unfinished.
 
 - Apply `supabase/migrations/202612120002_class_booking_cancellation.sql` after the safe booking migration to enable policy-aware member cancellations.
+
+
+## Booking operations update — 2026-12-12
+
+- [x] Cancellation now promotes the earliest waiting member into the released place when the location's class-booking policy has waitlist enabled. Promotion follows the configured approval requirement.
+- [x] Staff booking workspace for owner, management and reception roles; requested bookings can be confirmed or rejected through a role-checked database function.
+- [ ] Apply `202612120003_waitlist_and_staff_booking_controls.sql` after migrations `202612120001` and `202612120002`.
+- [ ] Verify waitlist promotion and staff decisions against the development Supabase database with concurrent booking tests.
+- [ ] Trainer-specific booking access is not enabled yet; it requires session-assignment-aware authorization before trainers can view member booking records.
