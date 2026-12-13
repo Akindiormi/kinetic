@@ -274,10 +274,13 @@ export async function archiveKlingVideoToLibraryAction(formData: FormData) {
   }
 
   const now = new Date().toISOString();
-  const { data: claimed, error: claimError } = await supabase.from("fitness_video_generation_requests")
+  let claimQuery = supabase.from("fitness_video_generation_requests")
     .update({ status: "archiving", archive_started_at: now, updated_at: now })
-    .eq("id", requestId).eq("status", request.status)
-    .select("id").maybeSingle();
+    .eq("id", requestId).eq("status", request.status);
+  if (request.status === "archiving" && request.archive_started_at) {
+    claimQuery = claimQuery.eq("archive_started_at", request.archive_started_at);
+  }
+  const { data: claimed, error: claimError } = await claimQuery.select("id").maybeSingle();
   if (claimError || !claimed) redirect("/app/management/learning?result=archive-in-progress");
 
   let streamId = request.output_video_provider === "cloudflare_stream" ? request.output_video_id : null;
