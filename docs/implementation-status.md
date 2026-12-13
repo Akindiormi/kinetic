@@ -235,3 +235,12 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Management can assign or unassign tasks and set a due date from the staff board.
 - [x] Task cards show saved due dates.
 - [ ] Apply `202612130013_staff_task_assignment.sql` during the consolidated migration rollout and verify cross-location assignment is rejected.
+
+
+## Operational management reports — 2026-12-13
+
+- [x] Added owner/management-only operational report page.
+- [x] Reports member role assignments, check-ins in the last 30 days, upcoming sessions, pending bookings, new membership enquiries, open tasks and recently completed tasks.
+- [x] Queries rely on Supabase RLS and do not expose revenue or payment data.
+- [ ] Validate counts against seeded/live data after pending migrations are applied.
+- [ ] Add location filters, date-range selection, export and financial reporting after payment processing and reconciliation are implemented.
