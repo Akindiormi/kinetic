@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 function splitList(value: FormDataEntryValue | null) {
   return String(value ?? "")
     .split(",")
-    .map((item) => item.trim())
+    .map((item) => item.trim().slice(0, 80))
     .filter(Boolean)
     .slice(0, 20);
 }
@@ -17,12 +17,13 @@ export async function saveMemberProfileAction(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const fullName = String(formData.get("full_name") ?? "").trim().slice(0, 120);
+  const returnTo = String(formData.get("return_to") ?? "") === "/app/onboarding" ? "/app/onboarding" : "/app";
+  const fullName = String(formData.get("full_name") ?? "").trim().replace(/\\s+/g, " ").slice(0, 120);
   const phone = String(formData.get("phone") ?? "").trim().slice(0, 30);
   const experience = String(formData.get("experience_level") ?? "");
   const allowedExperience = ["beginner", "intermediate", "advanced"];
-  if (!fullName || (experience && !allowedExperience.includes(experience))) {
-    redirect("/app?profile=invalid");
+  if (fullName.length < 2 || (experience && !allowedExperience.includes(experience)) || (phone && !/^[+0-9() .-]{7,30}$/.test(phone))) {
+    redirect(`${returnTo}?profile=invalid`);
   }
 
   const goals = splitList(formData.get("goals"));
@@ -35,7 +36,7 @@ export async function saveMemberProfileAction(formData: FormData) {
     .from("profiles")
     .update({ full_name: fullName, phone: phone || null })
     .eq("id", user.id);
-  if (profileError) redirect("/app?profile=error");
+  if (profileError) redirect(`${returnTo}?profile=error`);
 
   const { error: preferencesError } = await supabase
     .from("member_preferences")
@@ -49,7 +50,8 @@ export async function saveMemberProfileAction(formData: FormData) {
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
 
-  if (preferencesError) redirect("/app?profile=error");
+  if (preferencesError) redirect(`${returnTo}?profile=error`);
   revalidatePath("/app");
+  revalidatePath("/app/onboarding");
   redirect("/app?profile=saved");
 }
