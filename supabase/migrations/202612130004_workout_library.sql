@@ -126,3 +126,41 @@ with check (
   member_id=auth.uid()
   and exists(select 1 from public.workout_plans wp where wp.id=workout_plan_id and wp.is_published)
 );
+
+
+-- Assign a published plan by member email without exposing auth.users to the client.
+create or replace function public.assign_workout_to_member(p_workout_plan_id uuid, p_member_email text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_location_id uuid;
+  v_member_id uuid;
+  v_assignment_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  select location_id into v_location_id from public.workout_plans
+  where id=p_workout_plan_id and is_published;
+  if v_location_id is null then raise exception 'Published workout not found'; end if;
+  if not public.has_location_role(v_location_id,array['owner','management','trainer']) then
+    raise exception 'Not allowed to assign workouts at this location';
+  end if;
+  select u.id into v_member_id
+  from auth.users u
+  join public.role_assignments ra on ra.user_id=u.id
+  where lower(u.email)=lower(trim(p_member_email))
+    and ra.role='member'
+    and (ra.location_id=v_location_id or ra.location_id is null)
+  limit 1;
+  if v_member_id is null then raise exception 'Member account not found at this location'; end if;
+  insert into public.member_workout_assignments(member_id,workout_plan_id,assigned_by)
+  values(v_member_id,p_workout_plan_id,auth.uid())
+  on conflict(member_id,workout_plan_id,starts_on) do update set status='active',assigned_by=auth.uid()
+  returning id into v_assignment_id;
+  return v_assignment_id;
+end;
+$$;
+revoke all on function public.assign_workout_to_member(uuid,text) from public;
+grant execute on function public.assign_workout_to_member(uuid,text) to authenticated;
