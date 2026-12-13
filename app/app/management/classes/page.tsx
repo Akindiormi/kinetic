@@ -93,7 +93,7 @@ export default async function ClassManagementPage({
               <h3 className="text-sm font-bold">UPCOMING SESSIONS</h3>
               <div className="mt-3 space-y-2">
                 {sessionRows.length ? sessionRows.map((s) => {
-                  const locationId = s.classes?.location_id ?? "";
+                  const locationId = s.classes?.[0]?.location_id ?? "";
                   const trainers = locationId ? trainersByLocation[locationId] ?? [] : [];
                   return <div key={s.id} className="rounded-2xl bg-[#f7f6f3] p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-bold">{s.classes?.[0]?.title ?? "Class"}</p><p className="mt-1 text-xs text-black/45">{new Date(s.starts_at).toLocaleString("en-US", {dateStyle:"medium",timeStyle:"short"})} · {s.classes?.[0]?.locations?.[0]?.name ?? "Location not set"}</p></div><span className="text-xs text-black/45">{s.status}</span></div>
