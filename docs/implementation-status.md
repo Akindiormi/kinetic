@@ -163,3 +163,14 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Verify public coach/profile and schedule queries against live RLS and seeded data.
 - [ ] Add owner-managed gym contact details, location timezone settings, testimonials/reviews and configurable public-page content.
 - [ ] Replace legal drafts with jurisdiction-specific, attorney-reviewed documents before production.
+
+
+## Owner-managed public gym profile — 2026-12-13
+
+- [x] Added a location-specific public profile editor for owners using the existing gym settings store.
+- [x] Owners can configure public business name, tagline, description, contact email, phone, address and HTTPS website URL.
+- [x] Added a narrowly scoped public read policy for the `public_profile` setting key; unrelated private gym settings remain protected by existing policies.
+- [x] Public contact page displays only the fields intentionally published in each location profile.
+- [ ] Apply `202612130008_public_gym_profiles.sql` after the membership enquiry migration.
+- [ ] Verify anonymous public profile reads and owner-only writes against Supabase RLS.
+- [ ] Add configurable testimonials, class marketing copy, location timezone-aware schedule rendering and page section visibility controls.
