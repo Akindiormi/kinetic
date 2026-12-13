@@ -90,7 +90,7 @@ export async function requestAiFitnessVideoAction(formData: FormData) {
   if (!uuidPattern.test(locationId) || title.length < 3 || title.length > 140 ||
     topic.length < 3 || topic.length > 160 ||
     !["realistic_coach","anatomy_explainer","motion_graphics"].includes(style) ||
-    !Number.isInteger(duration) || duration < 15 || duration > 180 ||
+    !Number.isInteger(duration) || duration < 15 || duration > 30 ||
     brief.length < 20 || brief.length > 4000) redirect("/app/management/learning?result=request-invalid");
 
   const { user, roles } = await getCurrentUserRoles();
