@@ -3,6 +3,8 @@ import { PublicHeader,PublicFooter,PageHero } from "@/components/public-site";
 import { createClient } from "@/lib/supabase/server";
 
 type ReviewParams={location?:string};
+export const metadata = { title: "Member Reviews", description: "Read testimonials that KINETIC members have approved for public sharing." };
+
 export default async function ReviewsPage({searchParams}:{searchParams:Promise<ReviewParams>}) {
  const supabase=await createClient();
  const params=await searchParams;
