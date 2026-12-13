@@ -7,10 +7,8 @@ create table if not exists public.stripe_connected_accounts (
   location_id uuid not null unique references public.locations(id) on delete cascade,
   stripe_account_id text not null unique
     check (stripe_account_id ~ '^acct_[A-Za-z0-9]+$'),
-  country char(2) not null default 'US'
-    check (country = 'US'),
-  default_currency char(3) not null default 'USD'
-    check (default_currency = 'USD'),
+  country char(2) not null default 'US',
+  default_currency char(3) not null default 'USD',
   onboarding_status text not null default 'not_started'
     check (onboarding_status in ('not_started','pending','restricted','complete')),
   details_submitted boolean not null default false,
