@@ -44,7 +44,9 @@ Apply in this order on a clean database. If a migration is already present in th
 | 22 | `202612130015_member_notification_preferences.sql` | Member notification preferences and consent evidence. This stores preferences only; it does not send messages. |
 | 23 | `202612130016_public_lead_capture.sql` | Public free-trial/general enquiry capture; depends on locations, published public profiles and location-role helper. |
 | 24 | `202612130017_pro_shop_catalogue.sql` | Location-scoped Pro Shop catalogue; depends on locations, profiles and location-role helper. |
-| 25 | `202612130018_product_enquiry_type.sql` | Extends public lead request types for Pro Shop product enquiries; follows migration 016.
+| 25 | `202612130018_product_enquiry_type.sql` | Extends public lead request types for Pro Shop product enquiries; follows migration 016. |
+| 26 | `202612130019_time_limited_waitlist_offers.sql` | Adds explicit 12-hour waitlist offers, member accept/decline RPCs, expiry handling and safe promotion; replaces the earlier automatic booking promotion in migration 003. |
+| 27 | `202612130020_member_notification_inbox.sql` | Adds a private in-app notification inbox and records notifications when waitlist offers are created. External email/SMS delivery is not included. |
 
 The sequence above preserves the explicit dependency pairs: booking 001 → 002 → 003; trainer assignment 001 → trainer schedule 002; membership requests 007 → secure updates 010 → private notes 011; testimonials 009 → permission confirmation 012. The remaining timestamp order is retained to keep the rollout predictable.
 
