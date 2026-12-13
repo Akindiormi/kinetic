@@ -11,7 +11,8 @@ export async function saveTestimonialAction(formData:FormData){
  const quote=String(formData.get("quote")??"").trim().slice(0,600);
  const attribution=String(formData.get("attribution")??"").trim().slice(0,120);
  const sortOrder=Number(formData.get("sort_order")??0);
- const published=formData.get("is_published")==="on";\n const permissionConfirmed=formData.get("permission_confirmed")==="on";
+ const published=formData.get("is_published")==="on";
+ const permissionConfirmed=formData.get("permission_confirmed")==="on";
  if(!locationId||displayName.length<1||quote.length<20||!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>999||(published&&!permissionConfirmed))redirect("/app/management/testimonials?result=invalid");
  const {error}=await supabase.from("public_testimonials").insert({location_id:locationId,display_name:displayName,quote,attribution:attribution||null,sort_order:sortOrder,is_published:published,publication_permission_confirmed:permissionConfirmed,permission_confirmed_by:permissionConfirmed?user.id:null,permission_confirmed_at:permissionConfirmed?new Date().toISOString():null,created_by:user.id});
  if(error)redirect("/app/management/testimonials?result=error");
