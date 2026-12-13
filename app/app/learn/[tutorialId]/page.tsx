@@ -8,7 +8,7 @@ function getSafeEmbedUrl(provider: string, id: string) {
   if (provider === "youtube" && /^[A-Za-z0-9_-]{11}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`;
   if (provider === "vimeo" && /^\d{6,12}$/.test(id)) return `https://player.vimeo.com/video/${id}`;
   if (provider === "mux" && /^[A-Za-z0-9_-]{10,80}$/.test(id)) return `https://player.mux.com/${id}`;
-  if (provider === "cloudflare_stream" && /^[a-f0-9]{32}$/i.test(id)) return `https://customer-${id.slice(0,8)}.cloudflarestream.com/${id}/iframe`;
+  if (provider === "cloudflare_stream" && /^[a-f0-9]{32}$/i.test(id)) return `https://iframe.videodelivery.net/${id}`;
   return null;
 }
 
