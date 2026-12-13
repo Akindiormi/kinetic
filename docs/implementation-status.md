@@ -81,3 +81,11 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Apply `202612130001_trainer_session_assignment.sql` before using trainer assignment.
 - [ ] Trainer self-service schedule and assigned-member views remain unimplemented; trainer booking access remains deliberately disabled.
 - [ ] Staff task assignment, due-date editing, notifications and audit history remain unimplemented.
+
+
+## Trainer schedule update — 2026-12-13
+
+- [x] Trainer workspace now includes a personal upcoming-session schedule filtered to sessions assigned to the signed-in trainer.
+- [x] Schedule view shows class, location, date, time and status only; it does not display member booking or profile details.
+- [ ] Apply `202612130002_trainer_assigned_schedule.sql` after `202612130001_trainer_session_assignment.sql`.
+- [ ] Verify trainer and non-trainer access with separate test accounts against Supabase RLS.
