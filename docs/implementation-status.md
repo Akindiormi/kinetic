@@ -174,3 +174,13 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Apply `202612130008_public_gym_profiles.sql` after the membership enquiry migration.
 - [ ] Verify anonymous public profile reads and owner-only writes against Supabase RLS.
 - [ ] Add configurable testimonials, class marketing copy, location timezone-aware schedule rendering and page section visibility controls.
+
+
+## Owner-managed public testimonials — 2026-12-13
+
+- [x] Added a location-scoped testimonial table with publication state and display ordering.
+- [x] Owner-only controls to add, publish/unpublish, reorder and delete testimonials.
+- [x] Homepage displays only published testimonials; no fabricated reviews or ratings are seeded.
+- [ ] Apply `202612130009_public_testimonials.sql` after `202612130008_public_gym_profiles.sql`.
+- [ ] Confirm each testimonial is genuine and that the gym has permission to publish the quote and display name.
+- [ ] Verify public read and owner-write RLS against Supabase after consolidated migration application.
