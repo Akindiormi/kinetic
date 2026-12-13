@@ -261,3 +261,14 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Membership plan creation accepts decimal major-unit prices (for example, 49.99) and converts them to minor units before storage.
 - [x] The plan form now allows cents and clearly labels the amount as a catalogue price, not a payment.
 - [ ] Confirm currency minor-unit rules when payment processing is integrated; this current catalogue implementation assumes two decimal places.
+
+
+## Member notification preferences — 2026-12-13
+
+- [x] Member-controlled email and SMS channel preferences.
+- [x] SMS is off by default and cannot be enabled without a phone number on the member profile.
+- [x] SMS opt-in and withdrawal are recorded as separate consent evidence rows with source and policy version.
+- [x] If SMS consent evidence cannot be recorded, the SMS preference is reverted to its prior consent state.
+- [x] Member dashboard links to notification settings.
+- [ ] No email or SMS messages are sent yet. Provider integration, verified sender/domain, message templates, delivery logs, opt-out webhook/STOP handling, and jurisdiction-specific legal review remain required.
+- [ ] Apply migration `202612130015_member_notification_preferences.sql` only during the consolidated database migration review.
