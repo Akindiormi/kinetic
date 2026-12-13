@@ -16,7 +16,10 @@ const steps = [
   ["04", "KEEP MOVING", "Get support that fits your routine."],
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const supabase = await createClient();
+  const { data: publicProfiles } = await supabase.from("gym_settings").select("setting_value").eq("setting_key", "public_profile").limit(1);
+  const publicProfile = publicProfiles?.[0]?.setting_value as unknown as Record<string, string> | undefined;
   return (
     <main>
       <header className="sticky top-0 z-50 border-b border-black/5 bg-[#faf9f7]/90 backdrop-blur-xl">
