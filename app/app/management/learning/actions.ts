@@ -320,6 +320,35 @@ export async function archiveKlingVideoToLibraryAction(formData: FormData) {
     if (uidSaveError) redirect("/app/management/learning?result=archive-save-error");
   }
 
+  // Do not let a manager publish a video before Cloudflare has finished encoding it.
+  let streamStatusResponse: Response;
+  try {
+    streamStatusResponse = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream/${encodeURIComponent(streamId)}`, {
+      headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+  } catch {
+    await supabase.from("fitness_video_generation_requests").update({
+      status: "review_required", archive_started_at: null, updated_at: new Date().toISOString(),
+    }).eq("id", requestId).eq("status", "archiving");
+    redirect("/app/management/learning?result=archive-status-error");
+  }
+  const streamStatus = await streamStatusResponse.json().catch(() => null) as {
+    success?: boolean; result?: { readyToStream?: boolean; status?: {state?:string} }
+  } | null;
+  if (!streamStatusResponse.ok || !streamStatus?.success) {
+    await supabase.from("fitness_video_generation_requests").update({
+      status: "review_required", archive_started_at: null, updated_at: new Date().toISOString(),
+    }).eq("id", requestId).eq("status", "archiving");
+    redirect("/app/management/learning?result=archive-status-error");
+  }
+  if (streamStatus.result?.readyToStream !== true) {
+    await supabase.from("fitness_video_generation_requests").update({
+      status: "review_required", archive_started_at: null, updated_at: new Date().toISOString(),
+    }).eq("id", requestId).eq("status", "archiving");
+    redirect("/app/management/learning?result=archive-processing");
+  }
+
   const { data: existingTutorial } = await supabase.from("fitness_tutorials")
     .select("id").eq("generation_request_id", requestId).maybeSingle();
   let tutorialId = existingTutorial?.id;
