@@ -27,6 +27,7 @@ declare
   v_location_id uuid;
   v_capacity integer;
   v_booked_count integer := 0;
+  v_waitlist_enabled boolean := false;
 begin
   select c.location_id, coalesce(s.capacity_override, c.capacity)
     into v_location_id, v_capacity
@@ -42,6 +43,16 @@ begin
   where session_id = p_session_id and status in ('requested','confirmed');
   if v_capacity is not null and v_booked_count >= v_capacity then return null; end if;
 
+  select coalesce((ps.configuration ->> 'waitlist_enabled')::boolean, false),
+         coalesce((ps.configuration ->> 'waitlist_offer_hours')::integer, 12)
+    into v_waitlist_enabled, v_offer_hours
+  from public.policy_settings ps
+  where ps.location_id = v_location_id
+    and ps.policy_key = 'class_booking' and ps.enabled = true;
+
+  if not coalesce(v_waitlist_enabled, false) then return null; end if;
+  v_offer_hours := greatest(1, least(coalesce(v_offer_hours, 12), 72));
+
   update public.waitlist_entries
   set status = 'expired'
   where session_id = p_session_id
@@ -56,14 +67,6 @@ begin
   ) then
     return null;
   end if;
-
-  select coalesce((ps.configuration ->> 'waitlist_offer_hours')::integer, 12)
-  into v_offer_hours
-  from public.policy_settings ps
-  where ps.location_id = v_location_id
-    and ps.policy_key = 'class_booking' and ps.enabled = true;
-
-  v_offer_hours := greatest(1, least(coalesce(v_offer_hours, 12), 72));
 
   select * into v_next
   from public.waitlist_entries
