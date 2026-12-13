@@ -22,7 +22,7 @@ export default async function MemberOnboardingPage() {
     <header className="border-b border-black/10 bg-[#faf9f7]"><div className="container-wide flex h-20 items-center justify-between"><Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><span className="section-label text-black/45">GETTING STARTED</span></div></header>
     <div className="container-wide py-10 md:py-14">
       <section className="max-w-4xl overflow-hidden rounded-[30px] bg-[#161616] p-7 text-white md:p-10">
-        <p className="section-label text-[#ee7640]">FIRST, LET'S GET TO KNOW YOU</p>
+        <p className="section-label text-[#ee7640]">FIRST, LET&apos;S GET TO KNOW YOU</p>
         <h1 className="display-font mt-4 text-4xl font-black leading-[1.05] tracking-[-.08em] md:text-6xl">YOUR ROUTINE.<br/>YOUR STARTING POINT<span className="text-[#ee7640]">.</span></h1>
         <p className="mt-5 max-w-2xl text-sm leading-7 text-white/55">A few details help your gym make your experience more useful. There are no perfect answers, and you can change these preferences whenever life changes.</p>
       </section>
