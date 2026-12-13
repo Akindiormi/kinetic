@@ -25,8 +25,9 @@ export default async function MemberBookingsPage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: rows }, params] = await Promise.all([
+  const [{ data: rows }, { data: promotedRows }, params] = await Promise.all([
     supabase.from("bookings").select("id,session_id,status,created_at,class_sessions!inner(starts_at,ends_at,status,classes(title,locations(name)))").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("waitlist_entries").select("session_id,status").eq("user_id", user.id).eq("status", "offered"),
     searchParams,
   ]);
   const bookings = (rows ?? []) as unknown as BookingRow[];
@@ -34,6 +35,7 @@ export default async function MemberBookingsPage({
   const upcoming = bookings.filter((booking) => booking.class_sessions && new Date(booking.class_sessions.starts_at).getTime() > now && ["requested", "confirmed"].includes(booking.status));
   const history = bookings.filter((booking) => !upcoming.includes(booking));
   const statusLabels: Record<string, string> = { requested: "AWAITING APPROVAL", confirmed: "CONFIRMED", attended: "ATTENDED", cancelled: "CANCELLED", no_show: "MISSED" };
+  const promotedSessionIds = new Set((promotedRows ?? []).map((entry) => entry.session_id));
   const notices: Record<string,string> = {
     cancelled: "Your booking has been cancelled.",
     cutoff: "The cancellation cutoff set by your gym has passed.",
@@ -57,7 +59,7 @@ export default async function MemberBookingsPage({
               const canCancel = !!session && session.starts_at > new Date().toISOString();
               return <article key={booking.id} className="rounded-[24px] bg-white p-6 md:flex md:items-center md:justify-between md:gap-6">
                 <div><p className="section-label text-[#ee7640]">{session?.classes?.locations?.name ?? "GYM SESSION"}</p><h3 className="mt-2 text-lg font-bold">{session?.classes?.title ?? "Class session"}</h3><div className="mt-2 flex flex-wrap gap-4 text-xs text-black/50"><span className="inline-flex items-center gap-2"><CalendarDays size={14}/>{session ? new Date(session.starts_at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}) : "Date unavailable"}</span><span className="inline-flex items-center gap-2"><Clock3 size={14}/>{session ? `${new Date(session.starts_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} – ${new Date(session.ends_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}` : ""}</span></div></div>
-                <div className="mt-5 flex flex-wrap items-center gap-3 md:mt-0"><span className="rounded-full bg-[#f3f2ef] px-4 py-2 text-xs font-bold">{statusLabels[booking.status] ?? booking.status.toUpperCase()}</span>{canCancel && <form action={cancelBookingAction}><input type="hidden" name="session_id" value={booking.session_id}/><button className="rounded-full border border-black/15 px-4 py-2 text-xs font-bold">CANCEL BOOKING</button></form>}</div>
+                <div className="mt-5 flex flex-wrap items-center gap-3 md:mt-0"><span className="rounded-full bg-[#f3f2ef] px-4 py-2 text-xs font-bold">{promotedSessionIds.has(booking.session_id) ? (booking.status === "requested" ? "PROMOTED — AWAITING APPROVAL" : "PROMOTED FROM WAITLIST — CONFIRMED") : statusLabels[booking.status] ?? booking.status.toUpperCase()}</span>{canCancel && <form action={cancelBookingAction}><input type="hidden" name="session_id" value={booking.session_id}/><button className="rounded-full border border-black/15 px-4 py-2 text-xs font-bold">CANCEL BOOKING</button></form>}</div>
               </article>;
             }) : <div className="rounded-[24px] bg-white p-7"><h3 className="font-bold">Nothing booked yet.</h3><p className="mt-2 text-sm text-black/50">Find a class and reserve a place when your gym has enabled online booking.</p><Link href="/app/classes" className="mt-5 inline-flex rounded-full bg-[#ee7640] px-5 py-3 text-xs font-bold text-white">BROWSE CLASSES</Link></div>}
           </div>
