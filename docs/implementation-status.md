@@ -226,3 +226,12 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Store who confirmed publication permission and when.
 - [x] Database constraint prevents published testimonials without recorded confirmation.
 - [ ] Apply `202612130012_testimonial_permission_confirmation.sql` after migration 011.
+
+
+## Staff task assignment and due dates — 2026-12-13
+
+- [x] Added a location-scoped staff directory RPC for owner/management.
+- [x] Added a secure assignment RPC that validates the assignee belongs to the task's gym location.
+- [x] Management can assign or unassign tasks and set a due date from the staff board.
+- [x] Task cards show saved due dates.
+- [ ] Apply `202612130013_staff_task_assignment.sql` during the consolidated migration rollout and verify cross-location assignment is rejected.
