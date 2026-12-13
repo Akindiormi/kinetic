@@ -44,3 +44,13 @@ The concept proposal is a working draft. These decisions require confirmation fr
 ## Scope board
 
 For each proposed feature, the owner can choose: **Keep, Modify, Remove, Add, Prioritize, Simplify, or Needs discussion**. Record owner notes and phase decisions before implementation.
+
+
+## Onboarding and communications decisions to confirm
+- [ ] Is onboarding required for every member, or may a member skip optional fitness preferences and complete them later?
+- [ ] Which profile fields are genuinely required at signup versus optional after signup?
+- [ ] Should members choose a home location during onboarding, or should membership/invitation assign their gym location?
+- [ ] Which email messages are operationally essential, and which are optional marketing or engagement messages?
+- [ ] Which SMS message categories are permitted, and what consent wording, sender identity, STOP/HELP process and retention period will the gym use?
+- [ ] Should notification preferences be set globally by the member, per location, or both?
+- [ ] Which onboarding and notification settings must be configurable by the owner rather than fixed defaults?
