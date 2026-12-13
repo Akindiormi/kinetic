@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
 import { decideBookingAction } from "./actions";
 
-type BookingRow = {
+type WaitlistRow = {\n  id: string; user_id: string; status: string; position: number; offer_expires_at: string | null;\n  class_sessions: { starts_at: string; ends_at: string; classes: { title: string; locations: { name: string } | null } | null } | null;\n};\n\ntype BookingRow = {
   id: string;
   user_id: string;
   status: string;
@@ -26,7 +26,7 @@ export default async function StaffBookingsPage({
   if (!user) redirect("/login");
   if (!hasAnyRole(roles, ["owner", "management", "reception"])) redirect("/app");
   const supabase = await createClient();
-  const [{ data }, params] = await Promise.all([
+  await supabase.rpc("refresh_waitlist_offers");\n  const [{ data }, { data: waitlistData }, params] = await Promise.all([
     supabase.from("bookings")
       .select("id,user_id,status,created_at,class_sessions!inner(starts_at,ends_at,classes(title,location_id,locations(name)))")
       .in("status", ["requested", "confirmed"])
@@ -34,7 +34,7 @@ export default async function StaffBookingsPage({
       .limit(100),
     searchParams,
   ]);
-  const bookings = (data ?? []) as unknown as BookingRow[];
+  const bookings = (data ?? []) as unknown as BookingRow[];\n  const waitlist = (waitlistData ?? []) as unknown as WaitlistRow[];
   const messages: Record<string, string> = {
     updated: "Booking status updated.",
     invalid: "That booking action is invalid.",
@@ -47,6 +47,15 @@ export default async function StaffBookingsPage({
         <Link href="/app/staff" className="inline-flex items-center gap-2 text-xs font-bold text-black/50"><ArrowLeft size={14}/> STAFF HOME</Link>
         <section className="mt-7 rounded-[30px] bg-[#161616] p-7 text-white md:p-10"><p className="section-label text-[#ee7640]">MEMBER SERVICE</p><h1 className="display-font mt-3 text-4xl font-black tracking-[-.08em] md:text-6xl">CLASS BOOKINGS<span className="text-[#ee7640]">.</span></h1><p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Review booking requests and confirm or reject them according to your gym’s booking policy.</p></section>
         {params.result && messages[params.result] && <p role="status" className="mt-5 rounded-2xl bg-white p-4 text-sm">{messages[params.result]}</p>}
+        <section className="mt-10">
+          <div className="mb-4"><p className="section-label text-[#ee7640]">QUEUE MANAGEMENT</p><h2 className="display-font text-2xl font-black">WAITLIST</h2><p className="mt-2 text-sm text-black/50">See who is waiting and which members currently have a time-limited offer.</p></div>
+          <div className="space-y-3">
+            {waitlist.length ? waitlist.map((entry) => <article key={entry.id} className="rounded-[20px] bg-white p-5 md:flex md:items-center md:justify-between md:gap-4">
+              <div><p className="section-label text-[#ee7640]">{entry.class_sessions?.classes?.locations?.name ?? "GYM LOCATION"}</p><h3 className="mt-1 font-bold">{entry.class_sessions?.classes?.title ?? "Class session"}</h3><p className="mt-1 text-xs text-black/45">Member reference: {entry.user_id.slice(0,8)} · {entry.class_sessions ? new Date(entry.class_sessions.starts_at).toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "Date unavailable"}</p></div>
+              <div className="mt-3 text-xs font-bold md:mt-0">{entry.status === "offered" ? `OFFERED · EXPIRES ${entry.offer_expires_at ? new Date(entry.offer_expires_at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}) : "UNKNOWN"}` : `WAITING · POSITION ${entry.position}`}</div>
+            </article>) : <p className="rounded-[20px] bg-white p-6 text-sm text-black/50">There are no active waitlist entries.</p>}
+          </div>
+        </section>
         <div className="mt-8 space-y-3">
           {bookings.length ? bookings.map((booking) => {
             const session = booking.class_sessions;
