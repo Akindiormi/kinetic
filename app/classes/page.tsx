@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PublicHeader,PublicFooter,PageHero } from "@/components/public-site";
 import { createClient } from "@/lib/supabase/server";
+export const metadata = { title: "Fitness Classes", description: "Explore strength, mobility, group training and coaching classes at KINETIC gym locations." };
+
 export default async function ClassesPage(){
  const supabase=await createClient();
  const {data:classes}=await supabase.from("classes").select("id,title,description,capacity,locations(name)").eq("is_active",true).order("title");
