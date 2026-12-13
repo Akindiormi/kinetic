@@ -4,7 +4,16 @@ import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { acceptWaitlistOfferAction, cancelBookingAction, declineWaitlistOfferAction } from "./actions";
 
-type WaitlistOfferRow = {\n  id: string;\n  session_id: string;\n  position: number;\n  offered_at: string | null;\n  offer_expires_at: string | null;\n  class_sessions: { starts_at: string; ends_at: string; classes: { title: string; locations: { name: string; timezone: string } | null } | null } | null;\n};\n\ntype BookingRow = {
+type WaitlistOfferRow = {
+  id: string;
+  session_id: string;
+  position: number;
+  offered_at: string | null;
+  offer_expires_at: string | null;
+  class_sessions: { starts_at: string; ends_at: string; classes: { title: string; locations: { name: string; timezone: string } | null } | null } | null;
+};
+
+type BookingRow = {
   id: string;
   session_id: string;
   status: string;
@@ -33,12 +42,15 @@ export default async function MemberBookingsPage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  await supabase.rpc("refresh_waitlist_offers");\n  const [{ data: rows }, { data: promotedRows }, { data: offerRows }, params] = await Promise.all([
+  await supabase.rpc("refresh_waitlist_offers");
+  const [{ data: rows }, { data: promotedRows }, { data: offerRows }, params] = await Promise.all([
     supabase.from("bookings").select("id,session_id,status,created_at,class_sessions!inner(starts_at,ends_at,status,classes(title,locations(name,timezone)))").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
     supabase.from("waitlist_entries").select("session_id,status").eq("user_id", user.id).eq("status", "offered"),
+    supabase.from("waitlist_entries").select("id,session_id,position,offered_at,offer_expires_at,class_sessions!inner(starts_at,ends_at,classes(title,locations(name,timezone)))").eq("user_id", user.id).eq("status", "offered").order("offer_expires_at"),
     searchParams,
   ]);
-  const bookings = (rows ?? []) as unknown as BookingRow[];\n  const offers = (offerRows ?? []) as unknown as WaitlistOfferRow[];
+  const bookings = (rows ?? []) as unknown as BookingRow[];
+  const offers = (offerRows ?? []) as unknown as WaitlistOfferRow[];
   const now = Date.now();
   const upcoming = bookings.filter((booking) => booking.class_sessions && new Date(booking.class_sessions.starts_at).getTime() > now && ["requested", "confirmed"].includes(booking.status));
   const history = bookings.filter((booking) => !upcoming.includes(booking));
@@ -49,7 +61,14 @@ export default async function MemberBookingsPage({
     cutoff: "The cancellation cutoff set by your gym has passed.",
     "not-cancellable": "This booking can no longer be cancelled online.",
     invalid: "Choose a booking to continue.",
-    error: "We could not cancel this booking. Please try again.",\n    "offer-accepted": "You accepted the waitlist offer. Your place is confirmed.",\n    "offer-requested": "You accepted the offer. Your booking is awaiting gym approval.",\n    "offer-expired": "That waitlist offer has expired. The next person has been considered.",\n    "offer-unavailable": "That place is no longer available. The waitlist has been updated.",\n    "offer-declined": "You declined the offer. The next person can now be offered the place.",\n    "offer-invalid": "There is no active waitlist offer for that session.",\n    "offer-error": "We could not process that waitlist offer. Please refresh and try again.",
+    error: "We could not cancel this booking. Please try again.",
+    "offer-accepted": "You accepted the waitlist offer. Your place is confirmed.",
+    "offer-requested": "You accepted the offer. Your booking is awaiting gym approval.",
+    "offer-expired": "That waitlist offer has expired. The next person has been considered.",
+    "offer-unavailable": "That place is no longer available. The waitlist has been updated.",
+    "offer-declined": "You declined the offer. The next person can now be offered the place.",
+    "offer-invalid": "There is no active waitlist offer for that session.",
+    "offer-error": "We could not process that waitlist offer. Please refresh and try again.",
   };
 
   return (
