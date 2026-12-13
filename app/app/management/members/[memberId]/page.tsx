@@ -3,9 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Activity, CalendarDays, CreditCard, Dumbbell, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
+import { updateMemberContactAction } from "../actions";
 
 type RouteParams = Promise<{ memberId: string }>;
-type SearchParams = Promise<{ location?: string }>;
+type SearchParams = Promise<{ location?: string; result?: string }>;
 
 export default async function MemberProfilePage({ params, searchParams }: { params: RouteParams; searchParams: SearchParams }) {
   const { user, roles } = await getCurrentUserRoles();
@@ -49,6 +50,26 @@ export default async function MemberProfilePage({ params, searchParams }: { para
           <div className="mt-6 grid gap-3 text-sm text-white/60 sm:grid-cols-2"><p>{member.phone || "No phone number recorded"}</p><p>{location.name}</p><p>Member since {new Date(member.created_at).toLocaleDateString("en-US")}</p></div>
         </section>
 
+        {query.result === "saved" && <p role="status" className="mt-5 rounded-xl bg-green-50 px-4 py-3 text-sm font-semibold text-green-800">Member contact details updated and audit log recorded.</p>}
+        {query.result === "invalid" && <p role="alert" className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">Please check the name and phone number and try again.</p>}
+        {query.result === "error" && <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">The update could not be saved. Confirm your access and try again.</p>}
+
+        <section className="mt-8 rounded-[24px] bg-white p-6 md:p-8">
+          <div className="flex items-center gap-3"><UserRound className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">MEMBER DETAILS</p><h2 className="display-font text-2xl font-black">CONTACT INFORMATION</h2></div></div>
+          <form action={updateMemberContactAction} className="mt-6 grid gap-4 md:grid-cols-2">
+            <input type="hidden" name="member_id" value={memberId}/>
+            <input type="hidden" name="location_id" value={location.id}/>
+            <label className="text-xs font-bold">FULL NAME
+              <input name="full_name" required minLength={2} maxLength={120} defaultValue={member.full_name ?? ""} className="mt-2 w-full rounded-xl border border-black/10 bg-[#faf9f7] px-4 py-3 text-sm font-normal outline-none focus:border-[#ee7640]"/>
+            </label>
+            <label className="text-xs font-bold">PHONE NUMBER
+              <input name="phone" type="tel" maxLength={40} defaultValue={member.phone ?? ""} placeholder="Add a contact number" className="mt-2 w-full rounded-xl border border-black/10 bg-[#faf9f7] px-4 py-3 text-sm font-normal outline-none focus:border-[#ee7640]"/>
+            </label>
+            <div className="md:col-span-2"><button type="submit" className="orange-button pill px-6 py-3 text-xs font-bold">SAVE CONTACT DETAILS</button></div>
+          </form>
+          <p className="mt-4 text-xs text-black/40">Only the member’s name and phone number can be changed here. Every successful update is recorded against this gym location.</p>
+        </section>
+
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           <article className="rounded-[22px] bg-white p-5"><CreditCard className="text-[#ee7640]"/><p className="section-label mt-4 text-black/40">MEMBERSHIP RECORDS</p><p className="display-font mt-1 text-3xl font-black">{memberships.length}</p><p className="mt-1 text-xs text-black/45">At this location</p></article>
           <article className="rounded-[22px] bg-white p-5"><Activity className="text-[#ee7640]"/><p className="section-label mt-4 text-black/40">RECENT CHECK-INS</p><p className="display-font mt-1 text-3xl font-black">{attendance.length}</p><p className="mt-1 text-xs text-black/45">Latest 20 attendance records</p></article>
@@ -64,7 +85,7 @@ export default async function MemberProfilePage({ params, searchParams }: { para
           <section className="rounded-[24px] bg-white p-6 md:p-8"><div className="flex items-center gap-3"><CalendarDays className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">ATTENDANCE</p><h2 className="display-font text-2xl font-black">RECENT CHECK-INS</h2></div></div><div className="mt-5 divide-y divide-black/5">{attendance.map((item) => <div key={item.id} className="flex justify-between gap-3 py-3 text-sm"><span>{new Date(item.checked_in_at).toLocaleString("en-US")}</span><span className="text-xs text-black/45">{item.method.replaceAll("_", " ")}</span></div>)}{!attendance.length && <p className="py-5 text-sm text-black/45">No attendance records found.</p>}</div></section>
           <section className="rounded-[24px] bg-white p-6 md:p-8"><div className="flex items-center gap-3"><Dumbbell className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">TRAINING</p><h2 className="display-font text-2xl font-black">ASSIGNED WORKOUTS</h2></div></div><div className="mt-5 divide-y divide-black/5">{workouts.map((item) => { const plan = Array.isArray(item.workout_plans) ? item.workout_plans[0] : item.workout_plans; return <div key={item.id} className="py-3"><p className="font-bold">{plan?.title ?? "Workout plan"}</p><p className="mt-1 text-xs text-black/45">{plan ? plan.difficulty + " · " + plan.duration_minutes + " minutes" : ""} · {item.status.replaceAll("_", " ")}</p></div>; })}{!workouts.length && <p className="py-5 text-sm text-black/45">No workout assignments found.</p>}</div></section>
         </div>
-        <p className="mt-6 text-xs text-black/40">This profile is read-only. Personal details, membership status and attendance changes remain controlled by their dedicated workflows.</p>
+        <p className="mt-6 text-xs text-black/40">Membership status and attendance remain read-only here. Contact edits are limited to the fields above and are audited.</p>
       </div>
     </main>
   );
