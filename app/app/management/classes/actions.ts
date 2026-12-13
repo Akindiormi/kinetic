@@ -35,7 +35,6 @@ export async function createSessionAction(formData: FormData) {
   const classId = String(formData.get("class_id") ?? "");
   const startsAt = new Date(String(formData.get("starts_at") ?? ""));
   const endsAt = new Date(String(formData.get("ends_at") ?? ""));
-  const coachId = String(formData.get("coach_id") ?? "").trim();
   const rawCapacity = String(formData.get("capacity_override") ?? "").trim();
   const capacity = rawCapacity ? Number(rawCapacity) : null;
   if (!classId || Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) ||
@@ -47,7 +46,6 @@ export async function createSessionAction(formData: FormData) {
     class_id: classId,
     starts_at: startsAt.toISOString(),
     ends_at: endsAt.toISOString(),
-    coach_id: coachId || null,
     capacity_override: capacity,
   });
   if (error) redirect("/app/management/classes?result=session-error");
