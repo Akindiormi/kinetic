@@ -6,7 +6,7 @@ create table if not exists public.shop_products (
   name text not null check (char_length(trim(name)) between 2 and 120),
   description text check (description is null or char_length(description) <= 1200),
   category text check (category is null or char_length(category) <= 60),
-  price_cents integer not null check (price_cents >= 0 and price_cents <= 10000000000),
+  price_cents bigint not null check (price_cents >= 0 and price_cents <= 10000000000),
   currency char(3) not null default 'USD' check (currency ~ '^[A-Z]{3}$'),
   is_published boolean not null default false,
   created_by uuid references public.profiles(id) on delete set null,
