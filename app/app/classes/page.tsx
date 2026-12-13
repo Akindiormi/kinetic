@@ -29,7 +29,8 @@ export default async function MemberClassesPage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  await supabase.rpc("refresh_waitlist_offers");\n  const [{ data: rows }, { data: myBookings }, { data: myWaitlist }] = await Promise.all([
+  await supabase.rpc("refresh_waitlist_offers");
+  const [{ data: rows }, { data: myBookings }, { data: myWaitlist }] = await Promise.all([
     supabase.from("class_sessions").select("id,starts_at,ends_at,status,capacity_override,classes!inner(title,description,capacity,locations(name,timezone))").eq("status", "scheduled").gte("starts_at", new Date().toISOString()).order("starts_at").limit(50),
     supabase.from("bookings").select("session_id,status").eq("user_id", user.id).in("status", ["requested","confirmed","attended"]),
     supabase.from("waitlist_entries").select("session_id,status,position").eq("user_id", user.id).in("status", ["waiting","offered"]),
