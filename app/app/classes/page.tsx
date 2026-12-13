@@ -21,12 +21,18 @@ export default async function MemberClassesPage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: rows }, { data: myBookings }] = await Promise.all([
+  const [{ data: rows }, { data: myBookings }, { data: myWaitlist }] = await Promise.all([
     supabase.from("class_sessions").select("id,starts_at,ends_at,status,capacity_override,classes!inner(title,description,capacity,locations(name,timezone))").eq("status", "scheduled").gte("starts_at", new Date().toISOString()).order("starts_at").limit(50),
     supabase.from("bookings").select("session_id,status").eq("user_id", user.id).in("status", ["requested","confirmed","attended"]),
+    supabase.from("waitlist_entries").select("session_id,status,position").eq("user_id", user.id).in("status", ["waiting","offered"]),
   ]);
   const sessions = (rows ?? []) as unknown as SessionRow[];
-  const bookingMap = new Map((myBookings ?? []).map((b) => [b.session_id, b.status]));
+  const bookingMap = new Map((myBookings ?? []).map((b) => [b.session_id, { status: b.status, position: null as number | null, source: "booking" }]));
+  for (const entry of myWaitlist ?? []) {
+    if (!bookingMap.has(entry.session_id)) {
+      bookingMap.set(entry.session_id, { status: entry.status, position: entry.position, source: "waitlist" });
+    }
+  }
   const params = await searchParams;
   const messages: Record<string, {text:string; tone:string}> = {
     confirmed: {text:"Your place is confirmed. We look forward to seeing you.",tone:"bg-green-50 text-green-800"},
@@ -51,13 +57,14 @@ export default async function MemberClassesPage({
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           {sessions.length ? sessions.map((session) => {
             const cls = session.classes;
-            const booked = bookingMap.get(session.id);
+            const booking = bookingMap.get(session.id);
+            const booked = booking?.status;
             const capacity = session.capacity_override ?? cls?.capacity;
             return <article key={session.id} className="rounded-[24px] bg-white p-6">
               <div className="flex items-start justify-between gap-3"><div><p className="section-label text-[#ee7640]">{cls?.locations?.name ?? "GYM SESSION"}</p><h3 className="display-font mt-2 text-2xl font-black tracking-[-.05em]">{cls?.title ?? "Class"}</h3></div><span className="rounded-full bg-[#f3f2ef] px-3 py-2 text-xs font-bold">{capacity ? `Capacity ${capacity}` : "Open capacity"}</span></div>
               {cls?.description && <p className="mt-3 text-sm leading-6 text-black/55">{cls.description}</p>}
               <div className="mt-5 flex flex-wrap gap-4 text-xs text-black/55"><span className="inline-flex items-center gap-2"><CalendarDays size={14}/>{new Date(session.starts_at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span><span className="inline-flex items-center gap-2"><Clock3 size={14}/>{new Date(session.starts_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} – {new Date(session.ends_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</span></div>
-              <div className="mt-6 border-t border-black/10 pt-4">{booked ? <p className="text-xs font-bold text-green-700">YOUR STATUS: {booked.toUpperCase()}</p> : <form action={bookSessionAction}><input type="hidden" name="session_id" value={session.id}/><button className="orange-button pill w-full px-5 py-3.5 text-xs font-extrabold">REQUEST A PLACE</button></form>}</div>
+              <div className="mt-6 border-t border-black/10 pt-4">{booking ? <div className="space-y-1"><p className={`text-xs font-bold ${booking.source === "booking" && booked === "confirmed" ? "text-green-700" : "text-amber-700"}`}>YOUR STATUS: {booked === "waiting" ? "WAITLISTED" : booked === "offered" ? "WAITLIST OFFERED — CONTACT YOUR GYM" : booked.toUpperCase()}</p>{booking.position !== null && <p className="text-xs text-black/50">Waitlist position: {booking.position}</p>}</div> : <form action={bookSessionAction}><input type="hidden" name="session_id" value={session.id}/><button className="orange-button pill w-full px-5 py-3.5 text-xs font-extrabold">REQUEST A PLACE</button></form>}</div>
             </article>;
           }) : <div className="rounded-[24px] bg-white p-8 md:col-span-2"><h3 className="font-bold">No upcoming sessions yet.</h3><p className="mt-2 text-sm text-black/50">Your gym has not published a schedule. Check back when new classes are added.</p></div>}
         </div>
