@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
-import { ArrowLeft, ClipboardList, CalendarDays, Users, ClipboardCheck, ClipboardList } from "lucide-react";
+import { ArrowLeft, CalendarDays, Users, ClipboardCheck, ClipboardList } from "lucide-react";
 
 export default async function StaffWorkspacePage() {
   const { user, roles } = await getCurrentUserRoles();
