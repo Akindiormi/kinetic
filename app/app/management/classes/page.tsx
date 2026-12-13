@@ -35,7 +35,8 @@ export default async function ClassManagementPage({
   const trainersByLocation = Object.fromEntries(trainerResults.map(({locationId,result}) => [locationId, (result.data ?? []) as Array<{user_id:string;full_name:string}>]));
   const params = await searchParams;
   const resultMessages: Record<string, string> = {
-    "class-created": "Class type created.",\n    "class-updated": "Class details and public visibility updated.",
+    "class-created": "Class type created.",
+    "class-updated": "Class details and public visibility updated.",
     "session-created": "Session scheduled.",
     "coach-assigned": "Trainer assignment updated.",
     "coach-error": "Trainer could not be assigned. Confirm the user has a trainer role at this location and apply the trainer-assignment migration.",
