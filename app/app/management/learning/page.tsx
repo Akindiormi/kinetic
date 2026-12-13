@@ -50,7 +50,8 @@ export default async function FitnessLearningManagementPage({searchParams}:{sear
     searchParams,
   ]);
   const canPublish = hasAnyRole(roles, ["owner","management"]);
-  const klingConfigured = Boolean(process.env.KLING_API_KEY);\n  const cloudflareConfigured = Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
+  const klingConfigured = Boolean(process.env.KLING_API_KEY);
+  const cloudflareConfigured = Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
   return <main className="min-h-screen bg-[#f3f2ef]">
     <header className="border-b border-black/10 bg-[#faf9f7]"><div className="container-wide flex h-20 items-center justify-between"><Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><span className="section-label text-black/45">LEARNING STUDIO</span></div></header>
     <div className="container-wide py-9 md:py-12">
