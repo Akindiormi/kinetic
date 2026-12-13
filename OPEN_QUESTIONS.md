@@ -54,3 +54,5 @@ For each proposed feature, the owner can choose: **Keep, Modify, Remove, Add, Pr
 - [ ] Which SMS message categories are permitted, and what consent wording, sender identity, STOP/HELP process and retention period will the gym use?
 - [ ] Should notification preferences be set globally by the member, per location, or both?
 - [ ] Which onboarding and notification settings must be configurable by the owner rather than fixed defaults?
+
+- [ ] How should a newly registered member become associated with a gym location: owner/staff invitation, a membership enquiry/approval, an invitation code, or member self-selection from a public list? Define abuse prevention and whether browsing multiple gyms is allowed before enabling location selection.
