@@ -25,14 +25,22 @@ declare
   v_next public.waitlist_entries%rowtype;
   v_offer_hours integer := 12;
   v_location_id uuid;
+  v_capacity integer;
+  v_booked_count integer := 0;
 begin
-  select c.location_id into v_location_id
+  select c.location_id, coalesce(s.capacity_override, c.capacity)
+    into v_location_id, v_capacity
   from public.class_sessions s
   join public.classes c on c.id = s.class_id
   where s.id = p_session_id and s.status = 'scheduled' and s.starts_at > now()
   for update of s;
 
   if v_location_id is null then return null; end if;
+
+  select count(*)::integer into v_booked_count
+  from public.bookings
+  where session_id = p_session_id and status in ('requested','confirmed');
+  if v_capacity is not null and v_booked_count >= v_capacity then return null; end if;
 
   update public.waitlist_entries
   set status = 'expired'
@@ -60,6 +68,12 @@ begin
   select * into v_next
   from public.waitlist_entries
   where session_id = p_session_id and status = 'waiting'
+    and not exists (
+      select 1 from public.bookings b
+      where b.session_id = public.waitlist_entries.session_id
+        and b.user_id = public.waitlist_entries.user_id
+        and b.status in ('requested','confirmed','attended')
+    )
   order by position, created_at
   limit 1
   for update skip locked;
