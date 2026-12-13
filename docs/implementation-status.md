@@ -170,7 +170,7 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Added a location-specific public profile editor for owners using the existing gym settings store.
 - [x] Owners can configure public business name, tagline, description, contact email, phone, address and HTTPS website URL.
 - [x] Added a narrowly scoped public read policy for the `public_profile` setting key; unrelated private gym settings remain protected by existing policies.
-- [x] Public contact page displays only the fields intentionally published in each location profile.
+- [x] Public contact page displays only the fields intentionally published in each location profile.\n- [x] Homepage hero copy and brand name can use the first published public gym profile; static KINETIC copy remains the fallback.
 - [ ] Apply `202612130008_public_gym_profiles.sql` after the membership enquiry migration.
 - [ ] Verify anonymous public profile reads and owner-only writes against Supabase RLS.
 - [ ] Add configurable testimonials, class marketing copy, location timezone-aware schedule rendering and page section visibility controls.
