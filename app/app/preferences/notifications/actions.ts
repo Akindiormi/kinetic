@@ -14,8 +14,7 @@ export async function saveNotificationPreferencesAction(formData: FormData) {
   const { data: profile } = await supabase.from("profiles").select("phone").eq("id", user.id).maybeSingle();
   if (smsEnabled && !profile?.phone?.trim()) redirect("/app/preferences/notifications?result=phone_required");
 
-  const [{ data: previous }, { data: latestSmsConsent }] = await Promise.all([
-    supabase.from("member_notification_preferences").select("email_enabled,sms_enabled").eq("user_id", user.id).maybeSingle(),
+  const [{ data: latestSmsConsent }] = await Promise.all([
     supabase.from("consents").select("granted,withdrawn_at").eq("user_id", user.id).eq("consent_type", "sms_notifications").order("recorded_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
