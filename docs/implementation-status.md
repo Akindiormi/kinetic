@@ -339,3 +339,10 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Filter values are checked against active records before being applied to the query.
 - [x] Schedule times continue to display in the visitor's browser timezone with timezone abbreviation.
 - [ ] Public schedule still needs date-range filters, pagination beyond the current 60-session window, mobile QA and end-to-end tests.
+
+
+### Member booking visibility — 2026-12-13
+- [x] Class discovery now reads the signed-in member's own waiting waitlist entries and shows their waitlist status and queue position on the matching session card.
+- [x] Existing active booking status takes precedence over a waitlist row, so members see their actual booking state after a waitlist promotion creates a booking.
+- [ ] Waitlist offer acceptance and member notifications remain unimplemented; an offered place must not be described as accepted until that workflow exists.
+- [ ] Verify waitlist visibility, position updates and promoted booking status against the consolidated migrations and separate member accounts.
