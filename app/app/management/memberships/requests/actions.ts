@@ -14,9 +14,9 @@ export async function updateMembershipRequestAction(formData:FormData) {
   if(!user) redirect("/login");
   if(!hasAnyRole(roles,["owner","management","reception","staff"])) redirect("/app/staff");
   const supabase=await createClient();
-  const {error}=await supabase.from("membership_requests").update({
-    status,staff_note:staffNote||null,reviewed_by:user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString(),
-  }).eq("id",id);
+  const {error}=await supabase.rpc("update_membership_request",{
+    p_request_id:id,p_status:status,p_staff_note:staffNote,
+  });
   if(error) redirect("/app/management/memberships/requests?result=error");
   revalidatePath("/app/management/memberships/requests");
   redirect("/app/management/memberships/requests?result=saved");
