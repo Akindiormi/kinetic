@@ -322,6 +322,64 @@ begin
 end;
 $$;
 
+create or replace function public.decide_class_booking(p_booking_id uuid, p_decision text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_booking public.bookings%rowtype;
+  v_location_id uuid;
+  v_waitlist_enabled boolean := false;
+  v_next_user_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if p_decision not in ('confirm','reject') then raise exception 'Invalid booking decision'; end if;
+
+  select * into v_booking
+  from public.bookings
+  where id = p_booking_id
+  for update;
+  if not found then raise exception 'Booking not found'; end if;
+
+  select c.location_id into v_location_id
+  from public.class_sessions s
+  join public.classes c on c.id = s.class_id
+  where s.id = v_booking.session_id
+  for update of s;
+
+  if not public.has_location_role(v_location_id, array['owner','management','reception','trainer']) then
+    raise exception 'You are not allowed to manage bookings for this location';
+  end if;
+  if v_booking.status <> 'requested' then
+    raise exception 'Only requested bookings can be reviewed';
+  end if;
+
+  update public.bookings
+  set status = case when p_decision = 'confirm' then 'confirmed' else 'cancelled' end,
+      updated_at = now()
+  where id = p_booking_id;
+
+  if p_decision = 'reject' then
+    select coalesce((ps.configuration ->> 'waitlist_enabled')::boolean, false)
+      into v_waitlist_enabled
+    from public.policy_settings ps
+    where ps.location_id = v_location_id
+      and ps.policy_key = 'class_booking' and ps.enabled = true;
+
+    if coalesce(v_waitlist_enabled, false) then
+      v_next_user_id := public.offer_next_waitlist_member(v_booking.session_id);
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'result', case when p_decision = 'confirm' then 'confirmed' else 'rejected' end,
+    'waitlist_offer_created', v_next_user_id is not null
+  );
+end;
+$;
+
 revoke all on function public.offer_next_waitlist_member(uuid) from public;
 revoke all on function public.refresh_waitlist_offers() from public;
 revoke all on function public.accept_waitlist_offer(uuid) from public;
