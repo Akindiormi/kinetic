@@ -13,7 +13,7 @@ export async function submitPublicLeadAction(formData: FormData) {
   const phone=String(formData.get("phone")??"").trim().slice(0,40);
   const message=String(formData.get("message")??"").trim().slice(0,1200);
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(locationId)
-    || !["free_trial","general_enquiry"].includes(requestType)
+    || !["free_trial","general_enquiry","product_enquiry"].includes(requestType)
     || fullName.length<2
     || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     || (phone&&!/^[+()\d\s.-]{7,40}$/.test(phone))) redirect("/contact?result=invalid");
