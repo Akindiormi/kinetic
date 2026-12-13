@@ -433,3 +433,13 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Product publication and management are guarded by location-scoped RLS policies; anonymous visitors can read published listings only.
 - [ ] Apply migration `202612130017_pro_shop_catalogue.sql` in the consolidated migration rollout and test anonymous visibility, draft isolation and cross-location role boundaries.
 - [ ] Product images, inventory/stock, reservations, orders, checkout, payment, pickup/delivery and fulfilment are not implemented. Public listings explicitly direct visitors to contact the gym to confirm availability.
+
+
+### Public website SEO baseline — 2026-12-13
+
+- [x] Added page-specific titles and descriptions for the public classes, coaches, schedule, membership, Pro Shop, reviews, about and contact pages.
+- [x] Added a configurable metadata base URL, Open Graph defaults and Twitter summary metadata.
+- [x] Added a public sitemap containing the public marketing routes.
+- [x] Added a robots policy that allows public pages and disallows app and API paths.
+- [ ] Set `NEXT_PUBLIC_SITE_URL` to the final customer-owned production domain before launch and verify canonical/social preview output on that domain.
+- [ ] Confirm final public routes, indexing preferences and any location-specific SEO requirements with the gym owner.
