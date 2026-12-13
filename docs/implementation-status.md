@@ -107,3 +107,15 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Members can view their own recorded attendance history, newest first, with location-local timestamps.
 - [x] Member attendance page is linked from the member dashboard.
 - [ ] Confirm attendance history query and location timezone rendering against the live Supabase schema.
+
+
+## Workout library and away-friendly plans — 2026-12-13
+
+- [x] Added workout plans, exercise rows and member assignments to the schema.
+- [x] Members can browse published plans and view active assigned workouts, exercises, equipment and safety notes.
+- [x] Coaches, management and owners have a staff workspace to create plans with difficulty, duration, exercise instructions, away-friendly flag, equipment and mandatory safety notes.
+- [x] Publishing records the authenticated coach as reviewer; database RLS requires review attribution for published plans.
+- [x] Assignment RLS is scoped to published plans and members assigned to the same location (or global member accounts).
+- [ ] Apply `202612130004_workout_library.sql` after check-in migration.
+- [ ] Verify coach review and member assignment RLS against Supabase before using real member data.
+- [ ] Workout completion tracking, progress analytics and automated personalized recommendations remain future work.
