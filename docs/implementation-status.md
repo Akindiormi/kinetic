@@ -453,3 +453,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Changed catalogue price storage to PostgreSQL `bigint` so the database type supports the validated upper price bound.
 - [ ] Verify product enquiry submission and location targeting against Supabase after migrations 016 and 017 are applied.
 - [ ] No stock availability or product reservation is implied by submitting a contact enquiry.
+
+
+### Database migration review runbook — 2026-12-13
+
+- [x] Added `docs/SUPABASE_MIGRATION_RUNBOOK.md` with the current 24-file migration sequence, known dependency pairs, preflight, disposable-project rehearsal and production rollout gates.
+- [x] Explicitly recorded that the first three core migrations were previously believed applied and the owner-location bootstrap status is uncertain; target history must be reconciled before any apply.
+- [x] Documented the security test matrix and product boundaries; code-level CI is not evidence of live Supabase migration/RLS verification.
+- [ ] Reconcile the actual target project's migration history and schema with the runbook. No production migration has been applied by this work.
