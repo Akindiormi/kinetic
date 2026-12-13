@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Menu, MoveUpRight } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 
 const classes = [
   { title: "PERSONAL TRAINING", detail: "Coaching built around your goals", tone: "bg-[#f0d8cc]" },
@@ -21,7 +22,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 border-b border-black/5 bg-[#faf9f7]/90 backdrop-blur-xl">
         <div className="container-wide flex h-[78px] items-center justify-between">
           <Link href="/classes" aria-label="Explore classes" className="rounded-full border border-black/10 p-3"><Menu size={20} /></Link>
-          <Link href="/" className="display-font text-[23px] font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
+          <Link href="/" className="display-font text-[23px] font-black tracking-[-.09em]">{publicProfile?.business_name || "KINETIC"}<span className="text-[#ee7640]">.</span></Link>
           <nav className="hidden items-center gap-8 text-sm font-semibold md:flex">
             <a href="#classes">Classes</a><a href="#coaching">Coaching</a><a href="#approach">Our approach</a>
           </nav>
@@ -34,9 +35,9 @@ export default function HomePage() {
           <div className="absolute inset-0 -z-10 opacity-70" style={{backgroundImage:"linear-gradient(128deg, transparent 0 47%, rgba(255,255,255,.9) 47.2% 48.5%, transparent 48.7%), linear-gradient(58deg, transparent 0 58%, rgba(255,255,255,.7) 58.2% 59.2%, transparent 59.4%)"}} />
           <div className="grid min-h-[590px] grid-cols-1 items-center gap-8 p-7 md:min-h-[690px] md:grid-cols-[1fr_1.1fr_1fr] md:p-12">
             <div className="z-10 self-start pt-5 md:pt-14">
-              <p className="section-label mb-4">A stronger kind of fitness experience</p>
+              <p className="section-label mb-4">{publicProfile?.tagline || "A stronger kind of fitness experience"}</p>
               <h1 className="display-font text-[clamp(3rem,6vw,5.8rem)] font-black leading-[.92] tracking-[-.08em]">NO<br/>SHORTCUTS<span className="text-[#ee7640]">.</span></h1>
-              <p className="mt-6 max-w-[270px] text-sm leading-6 text-black/65">A space to build strength, find your rhythm, and feel good about the progress you make.</p>
+              <p className="mt-6 max-w-[270px] text-sm leading-6 text-black/65">{publicProfile?.description || "A space to build strength, find your rhythm, and feel good about the progress you make."}</p>
               <a href="#classes" className="orange-button pill mt-7 inline-flex items-center gap-4 px-6 py-3 text-sm font-bold">EXPLORE KINETIC <ArrowUpRight size={16}/></a>
             </div>
             <div className="relative flex h-[310px] items-center justify-center self-end md:h-[590px]">
