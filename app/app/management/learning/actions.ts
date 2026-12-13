@@ -258,84 +258,102 @@ export async function archiveKlingVideoToLibraryAction(formData: FormData) {
 
   const supabase = await createClient();
   const { data: request, error: readError } = await supabase.from("fitness_video_generation_requests")
-    .select("id,location_id,title,exercise_or_topic,target_duration_seconds,creative_brief,status,generated_video_url,output_video_id,output_video_provider")
+    .select("id,location_id,title,exercise_or_topic,target_duration_seconds,creative_brief,status,generated_video_url,output_video_id,output_video_provider,tutorial_id,archive_started_at")
     .eq("id", requestId).maybeSingle();
   if (readError || !request) redirect("/app/management/learning?result=request-not-found");
-  if (request.output_video_provider === "cloudflare_stream" && request.output_video_id) {
-    redirect("/app/management/learning?result=already-archived");
-  }
-  if (request.status !== "review_required" || !request.generated_video_url) {
+  if (request.tutorial_id) redirect("/app/management/learning?result=already-archived");
+  if (!request.generated_video_url && !(request.output_video_provider === "cloudflare_stream" && request.output_video_id)) {
     redirect("/app/management/learning?result=archive-not-ready");
   }
+  if (request.status !== "review_required" && request.status !== "archiving") {
+    redirect("/app/management/learning?result=archive-not-ready");
+  }
+  if (request.status === "archiving" && request.archive_started_at &&
+      Date.now() - new Date(request.archive_started_at).getTime() < 10 * 60 * 1000) {
+    redirect("/app/management/learning?result=archive-in-progress");
+  }
 
-  // Claim the request before calling Cloudflare so two managers cannot archive the same output concurrently.
+  const now = new Date().toISOString();
   const { data: claimed, error: claimError } = await supabase.from("fitness_video_generation_requests")
-    .update({ status: "archiving", updated_at: new Date().toISOString() })
-    .eq("id", requestId).eq("status", "review_required").select("id").maybeSingle();
+    .update({ status: "archiving", archive_started_at: now, updated_at: now })
+    .eq("id", requestId).eq("status", request.status)
+    .select("id").maybeSingle();
   if (claimError || !claimed) redirect("/app/management/learning?result=archive-in-progress");
 
-  let response: Response;
-  try {
-    response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream/copy`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        url: request.generated_video_url,
-        meta: { name: request.title, source: "kling-ai", kinetic_request_id: request.id },
-      }),
-      cache: "no-store",
-    });
-  } catch {
-    await supabase.from("fitness_video_generation_requests").update({
-      status: "review_required", updated_at: new Date().toISOString(),
+  let streamId = request.output_video_provider === "cloudflare_stream" ? request.output_video_id : null;
+  if (!streamId) {
+    let response: Response;
+    try {
+      response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/stream/copy`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: request.generated_video_url,
+          meta: { name: request.title, source: "kling-ai", kinetic_request_id: request.id },
+        }),
+        cache: "no-store",
+      });
+    } catch {
+      await supabase.from("fitness_video_generation_requests").update({
+        status: "review_required", archive_started_at: null, updated_at: new Date().toISOString(),
+      }).eq("id", requestId).eq("status", "archiving");
+      redirect("/app/management/learning?result=archive-network-error");
+    }
+    const payload = await response.json().catch(() => null) as {
+      success?: boolean; errors?: Array<{message?:string}>; result?: {uid?:string}
+    } | null;
+    streamId = payload?.result?.uid ?? null;
+    if (!response.ok || !payload?.success || !streamId) {
+      await supabase.from("fitness_video_generation_requests").update({
+        status: "review_required", archive_started_at: null,
+        error_message: (payload?.errors?.[0]?.message ?? "Cloudflare Stream rejected the archival request.").slice(0,1000),
+        updated_at: new Date().toISOString(),
+      }).eq("id", requestId).eq("status", "archiving");
+      redirect("/app/management/learning?result=archive-provider-error");
+    }
+    const { error: uidSaveError } = await supabase.from("fitness_video_generation_requests").update({
+      output_video_provider: "cloudflare_stream", output_video_id: streamId, updated_at: new Date().toISOString(),
     }).eq("id", requestId).eq("status", "archiving");
-    redirect("/app/management/learning?result=archive-network-error");
+    if (uidSaveError) redirect("/app/management/learning?result=archive-save-error");
   }
 
-  const payload = await response.json().catch(() => null) as {
-    success?: boolean; errors?: Array<{message?:string}>; result?: {uid?:string;readyToStream?:boolean}
-  } | null;
-  const streamId = payload?.result?.uid;
-  if (!response.ok || !payload?.success || !streamId) {
-    await supabase.from("fitness_video_generation_requests").update({
-      status: "review_required", error_message: (payload?.errors?.[0]?.message ?? "Cloudflare Stream rejected the archival request.").slice(0,1000),
-      updated_at: new Date().toISOString(),
-    }).eq("id", requestId).eq("status", "archiving");
-    redirect("/app/management/learning?result=archive-provider-error");
-  }
-
-  const { data: tutorial, error: tutorialError } = await supabase.from("fitness_tutorials").insert({
-    location_id: request.location_id,
-    title: request.title,
-    category: "general",
-    description: `AI-generated video lesson about ${request.exercise_or_topic}. This draft must be completed and reviewed by a qualified trainer before it is published to members.`,
-    difficulty: "beginner",
-    duration_seconds: request.target_duration_seconds,
-    video_provider: "cloudflare_stream",
-    provider_video_id: streamId,
-    instructions: "Trainer review required: add clear, accurate setup instructions, movement phases, breathing guidance and appropriate regressions before publication.",
-    safety_notes: "This AI-generated video is not yet approved as exercise guidance. A qualified trainer must verify biomechanics, equipment setup, safety cues and suitable regressions before members can view it.",
-    rights_confirmed: false,
-    is_ai_generated: true,
-    ai_prompt: request.creative_brief,
-    source_url: request.generated_video_url,
-    status: "draft",
-    created_by: user.id,
-  }).select("id").single();
-
-  if (tutorialError || !tutorial) {
-    // Keep the archived Stream UID in the request so the next attempt never pays for another copy.
-    await supabase.from("fitness_video_generation_requests").update({
-      status: "review_required", output_video_provider: "cloudflare_stream", output_video_id: streamId,
-      error_message: "Video archived to Cloudflare Stream, but tutorial draft creation failed. Retry draft creation manually; do not archive again.",
-      updated_at: new Date().toISOString(),
-    }).eq("id", requestId).eq("status", "archiving");
-    redirect("/app/management/learning?result=archive-draft-error");
+  const { data: existingTutorial } = await supabase.from("fitness_tutorials")
+    .select("id").eq("generation_request_id", requestId).maybeSingle();
+  let tutorialId = existingTutorial?.id;
+  if (!tutorialId) {
+    const { data: tutorial, error: tutorialError } = await supabase.from("fitness_tutorials").insert({
+      location_id: request.location_id,
+      generation_request_id: request.id,
+      title: request.title,
+      category: "general",
+      description: `AI-generated video lesson about ${request.exercise_or_topic}. This draft must be completed and reviewed by a qualified trainer before it is published to members.`,
+      difficulty: "beginner",
+      duration_seconds: request.target_duration_seconds,
+      video_provider: "cloudflare_stream",
+      provider_video_id: streamId,
+      instructions: "Trainer review required: add clear, accurate setup instructions, movement phases, breathing guidance and appropriate regressions before publication.",
+      safety_notes: "This AI-generated video is not yet approved as exercise guidance. A qualified trainer must verify biomechanics, equipment setup, safety cues and suitable regressions before members can view it.",
+      rights_confirmed: false,
+      is_ai_generated: true,
+      ai_prompt: request.creative_brief,
+      source_url: request.generated_video_url,
+      status: "draft",
+      created_by: user.id,
+    }).select("id").single();
+    if (tutorialError || !tutorial) {
+      await supabase.from("fitness_video_generation_requests").update({
+        status: "review_required", archive_started_at: null,
+        error_message: "Video is safely archived, but the tutorial draft could not be created. Retry the archive action; it will reuse the saved Cloudflare video ID.",
+        updated_at: new Date().toISOString(),
+      }).eq("id", requestId).eq("status", "archiving");
+      redirect("/app/management/learning?result=archive-draft-error");
+    }
+    tutorialId = tutorial.id;
   }
 
   const { error: saveError } = await supabase.from("fitness_video_generation_requests").update({
     status: "review_required", output_video_provider: "cloudflare_stream", output_video_id: streamId,
-    tutorial_id: tutorial.id, error_message: null, updated_at: new Date().toISOString(),
+    tutorial_id: tutorialId, archive_started_at: null, error_message: null, updated_at: new Date().toISOString(),
   }).eq("id", requestId).eq("status", "archiving");
   if (saveError) redirect("/app/management/learning?result=archive-save-error");
 
