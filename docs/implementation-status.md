@@ -353,3 +353,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Upcoming booking cards show human-readable approval/confirmation status, session date and start/end times, and retain the cancellation action only for future requested or confirmed bookings.
 - [x] Past records show completed attendance, cancellations and no-show states without presenting them as active reservations.
 - [ ] Verify status transitions and historical rendering against the consolidated booking migrations and real session data; booking history remains unverified against the live Supabase database.
+
+
+### Waitlist promotion clarity — 2026-12-13
+- [x] Member class cards now distinguish a member who is still waiting from one whose waitlist entry was promoted into a booking.
+- [x] Promoted members see whether the resulting booking is confirmed or awaiting gym approval; the UI explains that the promotion already created a booking and does not imply a separate acceptance step.
+- [x] Booking history also labels promoted reservations, and past confirmed sessions are not incorrectly labelled as attended or missed when no attendance record exists.
+- [ ] The current database promotion RPC creates a booking immediately and marks the waitlist row `offered`; this is a promotion marker, not an acceptance workflow. A true time-limited offer/accept/decline process would require a separate owner-approved expiry policy and migration.
+- [ ] Verify the joined waitlist/booking states with the consolidated migration set against separate member accounts.
