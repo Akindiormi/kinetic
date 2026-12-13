@@ -66,8 +66,15 @@ as $$
 declare
   v_location_id uuid;
   v_class_title text;
+  v_create boolean := false;
 begin
-  if new.status = 'offered' and (tg_op = 'INSERT' or old.status is distinct from 'offered') then
+  if tg_op = 'INSERT' then
+    v_create := new.status = 'offered';
+  elsif tg_op = 'UPDATE' then
+    v_create := new.status = 'offered' and old.status is distinct from 'offered';
+  end if;
+
+  if v_create then
     select c.location_id, c.title
       into v_location_id, v_class_title
     from public.class_sessions s
