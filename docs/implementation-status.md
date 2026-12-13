@@ -393,3 +393,10 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Server action rejects malformed question IDs and prevents a conversation from being marked answered without a non-empty reply.
 - [ ] Verify question creation, staff response permissions and member-only visibility with separate accounts after the trainer-question migration is applied.
 - [ ] Response notifications remain unavailable until email/SMS provider delivery and consent-aware dispatch are implemented.
+
+
+### Member enrolment enquiry clarity — 2026-12-13
+- [x] Member membership page now translates enquiry statuses into readable labels and explains what each state means.
+- [x] Enquiry cards show the submission date and clarify that a received enquiry is awaiting gym review.
+- [ ] Verify member request visibility and staff-only internal notes with separate accounts after the ordered membership enquiry migrations are applied.
+- [ ] Enquiry status updates do not activate memberships or trigger charges; payment-backed enrolment remains unimplemented.
