@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 
 type ScheduleParams = { location?: string; class?: string };
 
+export const metadata = { title: "Class Schedule", description: "Browse upcoming KINETIC gym classes and sessions by location and class type." };
+
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<ScheduleParams> }) {
  const supabase=await createClient();
  const params=await searchParams;
