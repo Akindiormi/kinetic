@@ -361,3 +361,10 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Booking history also labels promoted reservations, and past confirmed sessions are not incorrectly labelled as attended or missed when no attendance record exists.
 - [ ] The current database promotion RPC creates a booking immediately and marks the waitlist row `offered`; this is a promotion marker, not an acceptance workflow. A true time-limited offer/accept/decline process would require a separate owner-approved expiry policy and migration.
 - [ ] Verify the joined waitlist/booking states with the consolidated migration set against separate member accounts.
+
+
+### Member schedule timezone clarity — 2026-12-13
+- [x] Member class discovery formats session dates and times using the gym location's configured timezone and displays the timezone abbreviation.
+- [x] Member booking history uses the same location timezone for session dates and start/end times.
+- [x] Invalid or missing timezone values fall back to UTC rather than silently using the hosting server timezone.
+- [ ] Verify timezone display with locations in multiple zones and daylight-saving transitions using seeded sessions.
