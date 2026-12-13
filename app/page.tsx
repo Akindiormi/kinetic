@@ -20,7 +20,7 @@ export default function HomePage() {
     <main>
       <header className="sticky top-0 z-50 border-b border-black/5 bg-[#faf9f7]/90 backdrop-blur-xl">
         <div className="container-wide flex h-[78px] items-center justify-between">
-          <button aria-label="Open menu" className="rounded-full border border-black/10 p-3"><Menu size={20} /></button>
+          <Link href="/classes" aria-label="Explore classes" className="rounded-full border border-black/10 p-3"><Menu size={20} /></Link>
           <Link href="/" className="display-font text-[23px] font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
           <nav className="hidden items-center gap-8 text-sm font-semibold md:flex">
             <a href="#classes">Classes</a><a href="#coaching">Coaching</a><a href="#approach">Our approach</a>
@@ -77,7 +77,7 @@ export default function HomePage() {
       </section>
 
       <footer id="contact" className="bg-[#161616] py-12 text-white">
-        <div className="container-wide"><div className="flex flex-col justify-between gap-10 border-b border-white/15 pb-12 md:flex-row"><div><Link href="/" className="display-font text-3xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><p className="mt-4 max-w-xs text-sm leading-6 text-white/50">A supportive fitness experience. Built around real people and real routines.</p></div><div className="grid grid-cols-2 gap-10 text-sm"><div><p className="section-label mb-4 text-white/40">Explore</p><a className="mb-3 block" href="#classes">Classes</a><a className="mb-3 block" href="#coaching">Coaching</a><a className="block" href="#approach">Our approach</a></div><div><p className="section-label mb-4 text-white/40">Get in touch</p><a className="mb-3 block" href="mailto:hello@kinetic.example">Email the team</a><a className="block" href="#contact">Visit the gym</a></div></div></div><div className="flex flex-col justify-between gap-3 pt-6 text-[10px] uppercase tracking-wider text-white/35 sm:flex-row"><span>© {new Date().getFullYear()} KINETIC. All rights reserved.</span><span>Move with purpose.</span></div></div>
+        <div className="container-wide"><div className="flex flex-col justify-between gap-10 border-b border-white/15 pb-12 md:flex-row"><div><Link href="/" className="display-font text-3xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><p className="mt-4 max-w-xs text-sm leading-6 text-white/50">A supportive fitness experience. Built around real people and real routines.</p></div><div className="grid grid-cols-2 gap-10 text-sm"><div><p className="section-label mb-4 text-white/40">Explore</p><Link className="mb-3 block" href="/classes">Classes</Link><Link className="mb-3 block" href="/coaches">Coaches</Link><Link className="mb-3 block" href="/schedule">Schedule</Link><Link className="block" href="/pricing">Membership</Link></div><div><p className="section-label mb-4 text-white/40">Get in touch</p><Link className="mb-3 block" href="/contact">Contact</Link><Link className="block" href="/about">About KINETIC</Link></div></div></div><div className="flex flex-col justify-between gap-3 pt-6 text-[10px] uppercase tracking-wider text-white/35 sm:flex-row"><span>© {new Date().getFullYear()} KINETIC. All rights reserved.</span><span className="flex gap-4"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><span>Move with purpose.</span></span></div></div>
       </footer>
     </main>
   );
