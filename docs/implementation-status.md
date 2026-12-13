@@ -422,3 +422,14 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Added Reviews to the public navigation/footer and linked the homepage testimonial section to the full page.
 - [ ] Apply testimonial migrations 009 and 012 in dependency order during the consolidated migration rollout; the Reviews page is code-complete but live database behavior is not yet verified.
 - [ ] Test published/unpublished visibility and location filtering with anonymous access after migrations are applied.
+
+
+### Pro Shop catalogue foundation — 2026-12-13
+
+- [x] Added a location-scoped product catalogue migration with published/draft visibility and currency-aware catalogue prices.
+- [x] Added owner/management controls to create, edit and publish product listings for active gym locations.
+- [x] Added a public Pro Shop page that displays only published products and identifies their gym location.
+- [x] Added Pro Shop links to public navigation/footer and the management control centre.
+- [x] Product publication and management are guarded by location-scoped RLS policies; anonymous visitors can read published listings only.
+- [ ] Apply migration `202612130017_pro_shop_catalogue.sql` in the consolidated migration rollout and test anonymous visibility, draft isolation and cross-location role boundaries.
+- [ ] Product images, inventory/stock, reservations, orders, checkout, payment, pickup/delivery and fulfilment are not implemented. Public listings explicitly direct visitors to contact the gym to confirm availability.
