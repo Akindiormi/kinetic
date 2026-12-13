@@ -126,6 +126,33 @@ export async function startKlingVideoGenerationAction(formData: FormData) {
     redirect("/app/management/learning?result=duration-unsupported");
   }
 
+  // Recover by our stable external ID before creating a billable task. This prevents duplicate
+  // charges if Kling accepted a request but saving its task ID to Supabase previously failed.
+  let recoveryResponse: Response;
+  try {
+    recoveryResponse = await fetch(`https://api-singapore.klingai.com/tasks?external_task_ids=${encodeURIComponent(request.id)}`, {
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+  } catch {
+    redirect("/app/management/learning?result=provider-network-error");
+  }
+  const recoveryPayload = await recoveryResponse.json().catch(() => null) as {
+    code?:number; data?:Array<{id?:string;status?:string}>
+  } | null;
+  if (!recoveryResponse.ok || recoveryPayload?.code !== 0) redirect("/app/management/learning?result=provider-poll-error");
+  const recoveredTask = recoveryPayload.data?.find(item => typeof item.id === "string");
+  if (recoveredTask?.id) {
+    const { error } = await supabase.from("fitness_video_generation_requests").update({
+      provider: "kling", provider_job_id: recoveredTask.id,
+      status: recoveredTask.status === "failed" ? "failed" : "processing",
+      updated_at: new Date().toISOString(),
+    }).eq("id", requestId).eq("status", "queued");
+    if (error) redirect("/app/management/learning?result=provider-save-error");
+    revalidatePath("/app/management/learning");
+    redirect("/app/management/learning?result=generation-started");
+  }
+
   const styleGuide = request.visual_style === "realistic_coach"
     ? "Photorealistic professional fitness coach in a clean, well-equipped modern gym."
     : request.visual_style === "anatomy_explainer"
@@ -148,7 +175,7 @@ export async function startKlingVideoGenerationAction(formData: FormData) {
       body: JSON.stringify({
         prompt,
         settings: { duration: request.target_duration_seconds, resolution: "720p", aspect_ratio: "16:9" },
-        options: { watermark_info: { enabled: false } }
+        options: { external_task_id: request.id, watermark_info: { enabled: false } }
       }),
       cache: "no-store",
     });
