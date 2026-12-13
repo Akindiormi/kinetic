@@ -400,3 +400,15 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Enquiry cards show the submission date and clarify that a received enquiry is awaiting gym review.
 - [ ] Verify member request visibility and staff-only internal notes with separate accounts after the ordered membership enquiry migrations are applied.
 - [ ] Enquiry status updates do not activate memberships or trigger charges; payment-backed enrolment remains unimplemented.
+
+
+### Public lead capture — 2026-12-13
+
+- [x] Public Contact page now offers a location-specific free-trial request or general enquiry form for owner-published gym profiles.
+- [x] Server-side validation bounds and checks submitted name, email, phone, request type and message; a honeypot field provides a basic spam deterrent.
+- [x] Added a location-scoped public leads table. Anonymous visitors can insert only into active locations whose public profile is explicitly published; visitors cannot read or update submissions.
+- [x] Owner, management, reception and staff can review leads only for locations their assigned role permits, and update status through a role-checked database function.
+- [x] Added a Public Enquiries card to the staff workspace and a lead inbox with email/phone follow-up links.
+- [ ] Apply `202612130016_public_lead_capture.sql` during the consolidated migration rollout; do not apply it separately from the reviewed migration sequence.
+- [ ] Verify anonymous submission, published/unpublished profile gating, multi-location staff visibility, status updates and spam controls against Supabase with separate accounts.
+- [ ] No email/SMS auto-response or CRM sync is implemented. Staff must follow up manually; delivery integration requires the separate consent-aware messaging work.
