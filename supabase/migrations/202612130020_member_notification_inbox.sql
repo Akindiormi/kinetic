@@ -23,10 +23,8 @@ drop policy if exists "member_notifications_self_read" on public.member_notifica
 create policy "member_notifications_self_read" on public.member_notifications
 for select to authenticated using (user_id = auth.uid());
 
-drop policy if exists "member_notifications_self_update" on public.member_notifications;
-create policy "member_notifications_self_update" on public.member_notifications
-for update to authenticated using (user_id = auth.uid())
-with check (user_id = auth.uid());
+revoke all on public.member_notifications from anon, authenticated;
+grant select on public.member_notifications to authenticated;
 
 create or replace function public.mark_member_notification_read(p_notification_id uuid)
 returns void
