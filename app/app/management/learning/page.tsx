@@ -38,7 +38,8 @@ export default async function FitnessLearningManagementPage({searchParams}:{sear
     supabase.from("fitness_video_generation_requests").select("id,title,exercise_or_topic,visual_style,target_duration_seconds,status,provider,provider_job_id,generated_video_url,created_at").order("created_at",{ascending:false}).limit(30),
     searchParams,
   ]);
-  const canPublish = hasAnyRole(roles, ["owner","management"]);\n  const klingConfigured = Boolean(process.env.KLING_API_KEY);
+  const canPublish = hasAnyRole(roles, ["owner","management"]);
+  const klingConfigured = Boolean(process.env.KLING_API_KEY);
   return <main className="min-h-screen bg-[#f3f2ef]">
     <header className="border-b border-black/10 bg-[#faf9f7]"><div className="container-wide flex h-20 items-center justify-between"><Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><span className="section-label text-black/45">LEARNING STUDIO</span></div></header>
     <div className="container-wide py-9 md:py-12">
