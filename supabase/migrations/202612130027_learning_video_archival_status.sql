@@ -5,3 +5,6 @@ alter table public.fitness_video_generation_requests
 alter table public.fitness_video_generation_requests
   add constraint fitness_video_generation_requests_status_check
   check (status in ('queued','processing','archiving','review_required','failed','cancelled'));
+
+alter table public.fitness_video_generation_requests
+  add column if not exists archive_started_at timestamptz;
