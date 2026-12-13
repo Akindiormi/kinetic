@@ -5,7 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
 import { decideBookingAction } from "./actions";
 
-type WaitlistRow = {\n  id: string; user_id: string; status: string; position: number; offer_expires_at: string | null;\n  class_sessions: { starts_at: string; ends_at: string; classes: { title: string; locations: { name: string } | null } | null } | null;\n};\n\ntype BookingRow = {
+type WaitlistRow = {
+  id: string; user_id: string; status: string; position: number; offer_expires_at: string | null;
+  class_sessions: { starts_at: string; ends_at: string; classes: { title: string; locations: { name: string } | null } | null } | null;
+};
+
+type BookingRow = {
   id: string;
   user_id: string;
   status: string;
@@ -26,7 +31,8 @@ export default async function StaffBookingsPage({
   if (!user) redirect("/login");
   if (!hasAnyRole(roles, ["owner", "management", "reception"])) redirect("/app");
   const supabase = await createClient();
-  await supabase.rpc("refresh_waitlist_offers");\n  const [{ data }, { data: waitlistData }, params] = await Promise.all([
+  await supabase.rpc("refresh_waitlist_offers");
+  const [{ data }, { data: waitlistData }, params] = await Promise.all([
     supabase.from("bookings")
       .select("id,user_id,status,created_at,class_sessions!inner(starts_at,ends_at,classes(title,location_id,locations(name)))")
       .in("status", ["requested", "confirmed"])
@@ -34,7 +40,8 @@ export default async function StaffBookingsPage({
       .limit(100),
     searchParams,
   ]);
-  const bookings = (data ?? []) as unknown as BookingRow[];\n  const waitlist = (waitlistData ?? []) as unknown as WaitlistRow[];
+  const bookings = (data ?? []) as unknown as BookingRow[];
+  const waitlist = (waitlistData ?? []) as unknown as WaitlistRow[];
   const messages: Record<string, string> = {
     updated: "Booking status updated.",
     invalid: "That booking action is invalid.",
