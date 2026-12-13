@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, CalendarPlus, Plus, Clock3 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
-import { createClassAction, createSessionAction, assignSessionCoachAction } from "./actions";
+import { createClassAction, createSessionAction, assignSessionCoachAction, updateClassDetailsAction } from "./actions";
 
 type ClassRow = {
   id: string;
@@ -24,7 +24,7 @@ export default async function ClassManagementPage({
   const supabase = await createClient();
   const [{ data: locations }, { data: classRows }, { data: sessions }] = await Promise.all([
     supabase.from("locations").select("id,name,timezone").eq("is_active", true).order("name"),
-    supabase.from("classes").select("id,title,description,capacity,locations(name)").order("title"),
+    supabase.from("classes").select("id,title,description,capacity,is_active,locations(name)").order("title"),
     supabase.from("class_sessions").select("id,class_id,starts_at,ends_at,status,capacity_override,coach_id,classes(title,location_id,locations(name))").gte("starts_at", new Date().toISOString()).order("starts_at").limit(30),
   ]);
   const classes = (classRows ?? []) as unknown as ClassRow[];
@@ -34,7 +34,7 @@ export default async function ClassManagementPage({
   const trainersByLocation = Object.fromEntries(trainerResults.map(({locationId,result}) => [locationId, (result.data ?? []) as Array<{user_id:string;full_name:string}>]));
   const params = await searchParams;
   const resultMessages: Record<string, string> = {
-    "class-created": "Class type created.",
+    "class-created": "Class type created.",\n    "class-updated": "Class details and public visibility updated.",
     "session-created": "Session scheduled.",
     "coach-assigned": "Trainer assignment updated.",
     "coach-error": "Trainer could not be assigned. Confirm the user has a trainer role at this location and apply the trainer-assignment migration.",
@@ -74,7 +74,7 @@ export default async function ClassManagementPage({
             <div className="mt-8 border-t border-black/10 pt-6">
               <h3 className="text-sm font-bold">CLASS TYPES</h3>
               <div className="mt-3 space-y-2">
-                {classes.length ? classes.map((item) => <div key={item.id} className="rounded-2xl bg-[#f7f6f3] p-4"><div className="flex justify-between gap-3"><span className="text-sm font-bold">{item.title}</span><span className="text-xs text-black/45">{item.capacity ? `Up to ${item.capacity}` : "No default capacity"}</span></div><p className="mt-1 text-xs text-black/45">{item.locations?.name ?? "Location not set"}</p>{item.description && <p className="mt-2 text-xs leading-5 text-black/55">{item.description}</p>}</div>) : <p className="text-sm text-black/45">No classes have been created yet.</p>}
+                {classes.length ? classes.map((item) => <div key={item.id} className="rounded-2xl bg-[#f7f6f3] p-4"><p className="mb-2 text-xs text-black/45">{item.locations?.name ?? "Location not set"}</p><form action={updateClassDetailsAction} className="grid gap-3"><input type="hidden" name="class_id" value={item.id}/><label className="text-xs font-bold">CLASS NAME<input name="title" required maxLength={100} defaultValue={item.title} className="mt-1 w-full rounded-xl border border-black/10 bg-white p-3 text-sm"/></label><label className="text-xs font-bold">PUBLIC DESCRIPTION<textarea name="description" rows={2} maxLength={1000} defaultValue={item.description ?? ""} className="mt-1 w-full rounded-xl border border-black/10 bg-white p-3 text-sm"/></label><div className="flex flex-wrap items-center gap-3"><label className="text-xs font-bold">CAPACITY<input name="capacity" type="number" min="1" max="500" defaultValue={item.capacity ?? ""} className="mt-1 block w-24 rounded-xl border border-black/10 bg-white p-2 text-sm"/></label><label className="flex items-center gap-2 text-xs font-bold"><input type="checkbox" name="is_active" defaultChecked={item.is_active}/> PUBLICLY VISIBLE</label><button className="ml-auto rounded-full bg-[#161616] px-4 py-2.5 text-xs font-bold text-white">SAVE</button></div></form></div>) : <p className="text-sm text-black/45">No classes have been created yet.</p>}
               </div>
             </div>
           </section>
