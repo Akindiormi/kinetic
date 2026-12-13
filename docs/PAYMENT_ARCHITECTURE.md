@@ -1,6 +1,6 @@
 # KINETIC payment architecture
 
-**Status: provider-neutral foundation; gateway selection and credentials are not configured.**
+**Status: Stripe is the selected gateway. Merchant-account ownership and secure credential provisioning remain unresolved; no live Stripe integration is enabled.**
 
 ## Current product boundary
 
@@ -30,19 +30,19 @@ Membership plans are a catalogue. Member enrolment requests are enquiries only. 
 
 ## Recurring billing
 
-The catalogue supports day, week, month, year and one-time intervals. That does not mean recurring billing is implemented. Recurring billing requires explicit gateway support, member authorization/mandate, cancellation and renewal rules, retry/dunning policy, failed-payment grace period, receipts and refund handling. Do not launch recurring charges until those rules and the provider's mandate flow are approved.
+The product scope includes Stripe subscriptions and one-time passes, receipts and failed-payment retries. The current catalogue supports day, week, month, year and one-time intervals, but no recurring billing is implemented yet. Subscription creation, renewal, cancellation, retries, grace periods, receipts and refunds must follow owner-configurable policies rather than hard-coded global rules. Do not store card data; use Stripe-hosted or Stripe-approved payment collection.
 
 ## Decisions required before gateway integration
 
-1. **Gateway and account model:** choose the provider and decide whether KINETIC collects centrally or each gym connects its own merchant account. This affects settlement, KYC, refunds, fees, webhooks and credential storage.
-2. **Initial market and currencies:** confirm launch countries and the currencies each gym may charge in. Do not infer currency from browser locale.
-3. **Payment scope:** decide whether phase one is one-time enrolment payments only, or includes recurring memberships.
+1. **Merchant account model:** Stripe is selected. Decide whether KINETIC collects centrally or each gym connects its own Stripe account (for example, a Connect model). This affects settlement, KYC, refunds, fees, webhooks and credential storage.
+2. **Initial market and currencies:** the initial project brief uses a US launch framing and USD examples. Confirm supported launch locations/currencies before enabling checkout; do not infer currency from browser locale.
+3. **Payment scope:** preserve the agreed scope of Stripe subscriptions and one-time passes, including receipts and failed-payment retries.
 4. **Activation policy:** define when a paid membership starts, how plan duration is calculated, whether staff approval is required, and what happens after refunds, chargebacks or failed renewals.
 5. **Offline payments:** decide whether cash/bank-transfer payments can be recorded by authorized staff, with evidence and audit history.
 
 ## Recommended rollout gates
 
-- Select the gateway/account model and confirm sandbox credentials are available through secure server-side configuration.
+- Confirm the Stripe merchant-account model and secure server-side secret provisioning; confirm sandbox credentials are available.
 - Apply migrations to a disposable Supabase project and test duplicate webhooks, invalid signatures, wrong amount/currency, retries, delayed events and out-of-order events.
 - Verify RLS with member, reception, management, owner and anonymous sessions.
 - Test payment success, failure, cancellation, refund and membership lifecycle end to end in sandbox.
