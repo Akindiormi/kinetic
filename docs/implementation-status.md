@@ -138,3 +138,14 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Apply `202612130004_workout_library.sql` after check-in migration.
 - [ ] Verify coach review and member assignment RLS against Supabase before using real member data.
 - [ ] Workout completion tracking, progress analytics and automated personalized recommendations remain future work.
+
+
+## Membership enquiry workflow — 2026-12-13
+
+- [x] Members can submit an enrolment enquiry against an active plan at a location they are assigned to.
+- [x] Members can review the status of their submitted enquiries.
+- [x] Owner, management, reception and staff roles have a location-scoped enquiry inbox and can update follow-up status and internal notes.
+- [x] Enquiries are separate from memberships and payments: staff status updates do not activate a membership, create a payment or charge a member.
+- [ ] Apply `202612130007_membership_enquiry_requests.sql` after the membership plan migration.
+- [ ] Verify request creation and staff access boundaries against separate member/staff accounts in Supabase.
+- [ ] Add member notification and a payment-provider-backed enrolment/activation process only after Stripe checkout and webhook verification are implemented.
