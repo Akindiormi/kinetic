@@ -30,7 +30,7 @@ for insert to authenticated with check (
   and exists (
     select 1 from public.role_assignments ra
     where ra.user_id=auth.uid() and ra.role='member'
-      and (ra.location_id=location_id or ra.location_id is null)
+      and (ra.location_id=trainer_questions.location_id or ra.location_id is null)
   )
 );
 create policy "trainer_questions_staff_update" on public.trainer_questions
