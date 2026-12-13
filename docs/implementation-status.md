@@ -375,3 +375,12 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Dashboard shows the first active membership record, active assigned workout count and total recorded check-ins.
 - [x] Summary cards link directly to the relevant member workflows; empty states link members to the next useful action.
 - [ ] Validate nested booking and membership relation shapes, counts and RLS behavior against the consolidated migrations and separate member accounts; dashboard summary queries are not yet verified against live Supabase data.
+
+
+### Member dashboard and workout experience — 2026-12-13
+- [x] Member dashboard summary cards surface the next requested/confirmed class, active membership, active assigned workouts and recorded check-ins.
+- [x] Dashboard nested location relations are normalized before reading gym timezone and location name; the previous dashboard CI type errors were corrected.
+- [x] Assigned workout cards now show assignment date, coach note, equipment guidance, exercise order and per-exercise prescriptions/instructions.
+- [x] Published library cards show exercise count, equipment guidance and safety notes to support member choice.
+- [ ] Verify nested Supabase relation shapes, assignment visibility and workout exercise ordering against the consolidated migrations and separate member accounts; these workflows remain unverified against live database data.
+- [ ] Workout completion tracking, progress history and member workout feedback are not implemented; the UI does not claim a session is completed.
