@@ -43,3 +43,21 @@ export async function createWorkoutPlanAction(formData:FormData) {
   revalidatePath("/app/staff/workouts");
   redirect("/app/staff/workouts?result=created");
 }
+
+
+export async function assignWorkoutAction(formData:FormData) {
+  const planId=String(formData.get("workout_plan_id")??"");
+  const email=String(formData.get("member_email")??"").trim();
+  if(!planId||!email) redirect("/app/staff/workouts?result=assign-invalid");
+  const {user,roles}=await getCurrentUserRoles();
+  if(!user) redirect("/login");
+  if(!hasAnyRole(roles,["owner","management","trainer"])) redirect("/app/staff");
+  const supabase=await createClient();
+  const {error}=await supabase.rpc("assign_workout_to_member",{p_workout_plan_id:planId,p_member_email:email});
+  if(error) {
+    if(error.message.toLowerCase().includes("member account not found")) redirect("/app/staff/workouts?result=member-not-found");
+    redirect("/app/staff/workouts?result=assign-error");
+  }
+  revalidatePath("/app/workouts");
+  redirect("/app/staff/workouts?result=assigned");
+}
