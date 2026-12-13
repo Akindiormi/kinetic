@@ -149,3 +149,17 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Apply `202612130007_membership_enquiry_requests.sql` after the membership plan migration.
 - [ ] Verify request creation and staff access boundaries against separate member/staff accounts in Supabase.
 - [ ] Add member notification and a payment-provider-backed enrolment/activation process only after Stripe checkout and webhook verification are implemented.
+
+
+## Public website expansion — 2026-12-13
+
+- [x] Added public classes page backed by active class catalogue records.
+- [x] Added public schedule page backed by upcoming scheduled sessions.
+- [x] Added public membership pricing page backed by active membership plans; prices are informational only.
+- [x] Added public coach directory using coach profiles marked public.
+- [x] Added public about and contact pages.
+- [x] Added draft privacy and terms pages with explicit owner/legal review warnings; these are not final legal documents.
+- [x] Connected homepage navigation and footer to the public pages.
+- [ ] Verify public coach/profile and schedule queries against live RLS and seeded data.
+- [ ] Add owner-managed gym contact details, location timezone settings, testimonials/reviews and configurable public-page content.
+- [ ] Replace legal drafts with jurisdiction-specific, attorney-reviewed documents before production.
