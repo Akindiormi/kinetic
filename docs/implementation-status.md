@@ -368,3 +368,10 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Member booking history uses the same location timezone for session dates and start/end times.
 - [x] Invalid or missing timezone values fall back to UTC rather than silently using the hosting server timezone.
 - [ ] Verify timezone display with locations in multiple zones and daylight-saving transitions using seeded sessions.
+
+
+### Member dashboard at-a-glance — 2026-12-13
+- [x] Member home now shows the next upcoming requested/confirmed class booking with gym-local date/time and approval state.
+- [x] Dashboard shows the first active membership record, active assigned workout count and total recorded check-ins.
+- [x] Summary cards link directly to the relevant member workflows; empty states link members to the next useful action.
+- [ ] Validate nested booking and membership relation shapes, counts and RLS behavior against the consolidated migrations and separate member accounts; dashboard summary queries are not yet verified against live Supabase data.
