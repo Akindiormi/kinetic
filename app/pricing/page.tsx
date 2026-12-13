@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PublicHeader,PublicFooter,PageHero } from "@/components/public-site";
 import { createClient } from "@/lib/supabase/server";
+export const metadata = { title: "Membership Options", description: "Explore membership plans and pricing published by participating KINETIC gym locations." };
+
 export default async function PricingPage(){
  const supabase=await createClient();
  const {data:plans}=await supabase.from("membership_plans").select("id,name,description,price_cents,currency,billing_interval,locations(name)").eq("is_active",true).order("price_cents");
