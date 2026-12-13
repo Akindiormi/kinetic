@@ -3,6 +3,8 @@ import { PublicHeader,PublicFooter,PageHero } from "@/components/public-site";
 import { createClient } from "@/lib/supabase/server";
 import { submitPublicLeadAction } from "./actions";
 
+export const metadata = { title: "Contact KINETIC", description: "Contact a KINETIC gym location, ask a question or request a free trial." };
+
 export default async function ContactPage({searchParams}:{searchParams:Promise<{result?:string}>}) {
  const supabase=await createClient();
  const [{data:profiles},params]=await Promise.all([
