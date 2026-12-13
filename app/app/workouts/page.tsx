@@ -16,7 +16,7 @@ export default async function MemberWorkoutsPage() {
   const {data:library}=await supabase.from("workout_plans")
     .select("id,title,description,activity_type,difficulty,duration_minutes,away_friendly,equipment_needed,safety_notes,workout_exercises(id,name,instructions,sets,reps,duration_seconds,rest_seconds,sort_order)")
     .eq("is_published",true).order("created_at",{ascending:false}).limit(30);
-  const assignedIds=new Set((assigned??[]).map(a=>a.workout_plans?.[0]?.id??a.workout_plans?.id).filter(Boolean));
+  const assignedIds=new Set((assigned??[]).map(a=>a.workout_plans?.[0]?.id).filter(Boolean));
   const recommendations=(library??[]).filter(plan=>!assignedIds.has(plan.id));
   const activities=Array.isArray(preferences?.preferred_activities)?preferences.preferred_activities.join(", "):"";
   const equipment=Array.isArray(preferences?.equipment_preferences)?preferences.equipment_preferences.join(", "):"";
@@ -28,7 +28,7 @@ export default async function MemberWorkoutsPage() {
       <section className="mt-7 rounded-[26px] bg-white p-6 md:p-8"><p className="section-label text-[#ee7640]">YOUR PREFERENCES</p><p className="mt-2 text-sm leading-6 text-black/55">Activities: {activities||"Not set"} · Equipment: {equipment||"Not set"} · Experience: {preferences?.experience_level||"Not set"}</p><Link href="/app" className="mt-3 inline-flex text-xs font-bold text-[#ee7640]">UPDATE MY PROFILE</Link></section>
       <section className="mt-9"><p className="section-label text-[#ee7640]">ASSIGNED TO YOU</p><h2 className="display-font mt-2 text-3xl font-black tracking-[-.06em]">YOUR WORKOUTS</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2">{(assigned??[]).map((assignment)=>{
-          const plan=Array.isArray(assignment.workout_plans)?assignment.workout_plans[0]:assignment.workout_plans;
+          const plan=assignment.workout_plans?.[0];
           if(!plan)return null;
           const exercises=Array.isArray(plan.workout_exercises)?plan.workout_exercises:[];
           return <article key={assignment.id} className="rounded-[24px] bg-white p-6"><div className="flex items-center justify-between gap-3"><Dumbbell className="text-[#ee7640]"/>{plan.away_friendly&&<span className="rounded-full bg-[#f3f2ef] px-3 py-2 text-[10px] font-bold">AWAY-FRIENDLY</span>}</div><h3 className="display-font mt-5 text-2xl font-black">{plan.title}</h3><p className="mt-2 text-sm leading-6 text-black/55">{plan.description}</p><p className="mt-3 text-xs font-bold text-black/45">{plan.duration_minutes} MIN · {plan.difficulty.toUpperCase()} · {plan.activity_type.toUpperCase()}</p><div className="mt-5 space-y-3">{exercises.sort((a,b)=>a.sort_order-b.sort_order).map(ex=><div key={ex.id} className="rounded-xl bg-[#f7f6f3] p-4"><p className="text-sm font-bold">{ex.name}</p><p className="mt-1 text-xs text-black/55">{[ex.sets?ex.sets+" sets":null,ex.reps,ex.duration_seconds?Math.round(ex.duration_seconds/60)+" min":null,ex.rest_seconds?"Rest "+ex.rest_seconds+" sec":null].filter(Boolean).join(" · ")}</p>{ex.instructions&&<p className="mt-2 text-xs leading-5 text-black/50">{ex.instructions}</p>}</div>)}</div><div className="mt-5 rounded-xl border border-[#ee7640]/20 p-4"><p className="text-xs font-bold">SAFETY NOTES</p><p className="mt-2 text-xs leading-5 text-black/55">{plan.safety_notes}</p></div></article>;
