@@ -202,3 +202,11 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Saving publication changes revalidates public routes.
 - [ ] Existing profiles remain private until an owner explicitly publishes them after reviewing the details.
 - [ ] Apply the updated `202612130008_public_gym_profiles.sql` migration and verify anonymous RLS behavior.
+
+
+## Membership enquiry update security — 2026-12-13
+
+- [x] Removed broad direct staff UPDATE access on membership requests.
+- [x] Added a security-definer RPC that authorizes staff at the request location and changes only status, internal note and review metadata.
+- [x] Updated the staff action to use the scoped RPC.
+- [ ] Apply `202612130010_secure_membership_request_updates.sql` during the consolidated migration rollout and verify role boundaries with member, reception, trainer and owner test accounts.
