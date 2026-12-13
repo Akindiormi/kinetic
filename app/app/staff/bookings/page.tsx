@@ -38,6 +38,7 @@ export default async function StaffBookingsPage({
       .in("status", ["requested", "confirmed"])
       .order("created_at", { ascending: false })
       .limit(100),
+    supabase.from("waitlist_entries").select("id,user_id,status,position,offer_expires_at,class_sessions!inner(starts_at,ends_at,classes(title,locations(name)))").in("status", ["waiting","offered"]).order("position").limit(100),
     searchParams,
   ]);
   const bookings = (data ?? []) as unknown as BookingRow[];
