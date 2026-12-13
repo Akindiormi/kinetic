@@ -244,3 +244,13 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Queries rely on Supabase RLS and do not expose revenue or payment data.
 - [ ] Validate counts against seeded/live data after pending migrations are applied.
 - [ ] Add location filters, date-range selection, export and financial reporting after payment processing and reconciliation are implemented.
+
+
+## Owner team and location role management — 2026-12-13
+
+- [x] Added owner-only location team page to assign member, trainer, reception, staff and management roles to existing registered accounts by email.
+- [x] Added owner-only location roster lookup and role removal.
+- [x] Owner role cannot be granted or removed from this interface; owner transfer remains a separately reviewed process.
+- [x] Role assignment and removal are written to the audit log by database functions.
+- [ ] Apply `202612130014_owner_team_management.sql` after migration 013.
+- [ ] Test role boundaries with multiple gym locations and verify a user cannot be assigned into another location by manipulating form fields.
