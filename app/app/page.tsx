@@ -23,11 +23,12 @@ export default async function MemberHomePage({
   if (roles.some((role) => ["trainer", "reception", "staff"].includes(role))) redirect("/app/staff");
   if (roles.includes("member") && !preferences) redirect("/app/onboarding");
 
-  const [{ data: nextBookings }, { data: activeMemberships }, { data: activeWorkouts }, { count: visitCount }] = await Promise.all([
+  const [{ data: nextBookings }, { data: activeMemberships }, { data: activeWorkouts }, { count: visitCount }, { count: unreadNotifications }] = await Promise.all([
     supabase.from("bookings").select("status,class_sessions!inner(starts_at,classes(title,locations(name,timezone)))").eq("user_id", user.id).in("status", ["requested", "confirmed"]).gte("class_sessions.starts_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(5),
     supabase.from("memberships").select("id,status,membership_plans(name),locations(name)").eq("user_id", user.id).eq("status", "active").limit(5),
     supabase.from("member_workout_assignments").select("id").eq("member_id", user.id).eq("status", "active"),
     supabase.from("check_ins").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null),
   ]);
   const nextBooking = (nextBookings ?? []).sort((a, b) => {
     const aSession = Array.isArray(a.class_sessions) ? a.class_sessions[0] : a.class_sessions;
@@ -62,7 +63,7 @@ export default async function MemberHomePage({
       <header className="border-b border-black/10 bg-[#faf9f7]">
         <div className="container-wide flex h-20 items-center justify-between">
           <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
-          <form action={signOut}><button className="flex items-center gap-2 text-xs font-bold"><LogOut size={16}/> SIGN OUT</button></form>
+          <div className="flex items-center gap-4"><Link href="/app/notifications" className="relative flex items-center gap-2 text-xs font-bold"><Bell size={16}/> UPDATES{(unreadNotifications ?? 0) > 0 && <span className="rounded-full bg-[#ee7640] px-2 py-1 text-[9px] text-white">{unreadNotifications}</span>}</Link><form action={signOut}><button className="flex items-center gap-2 text-xs font-bold"><LogOut size={16}/> SIGN OUT</button></form></div>
         </div>
       </header>
 
