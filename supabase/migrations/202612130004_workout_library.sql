@@ -89,3 +89,40 @@ for insert to authenticated with check (
 create policy "member_workouts_member_update" on public.member_workout_assignments
 for update to authenticated using (member_id=auth.uid())
 with check (member_id=auth.uid());
+
+
+-- Publishing must identify the authenticated coach who performed the review.
+drop policy if exists "workout_plans_coach_update" on public.workout_plans;
+create policy "workout_plans_coach_update" on public.workout_plans
+for update to authenticated
+using (public.has_location_role(location_id, array['owner','management','trainer']))
+with check (
+  public.has_location_role(location_id, array['owner','management','trainer'])
+  and (not is_published or (reviewed_by = auth.uid() and reviewed_at is not null))
+);
+
+-- A coach can assign only published plans to member accounts at the same location (or global member accounts).
+drop policy if exists "member_workouts_coach_assign" on public.member_workout_assignments;
+create policy "member_workouts_coach_assign" on public.member_workout_assignments
+for insert to authenticated with check (
+  assigned_by=auth.uid()
+  and exists (
+    select 1 from public.workout_plans wp
+    where wp.id=workout_plan_id and wp.is_published
+      and public.has_location_role(wp.location_id,array['owner','management','trainer'])
+      and exists (
+        select 1 from public.role_assignments ra
+        where ra.user_id=member_id and ra.role='member'
+          and (ra.location_id=wp.location_id or ra.location_id is null)
+      )
+  )
+);
+
+drop policy if exists "member_workouts_member_update" on public.member_workout_assignments;
+create policy "member_workouts_member_update" on public.member_workout_assignments
+for update to authenticated
+using (member_id=auth.uid())
+with check (
+  member_id=auth.uid()
+  and exists(select 1 from public.workout_plans wp where wp.id=workout_plan_id and wp.is_published)
+);
