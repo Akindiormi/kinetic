@@ -28,8 +28,8 @@ export default async function ClassManagementPage({
     supabase.from("class_sessions").select("id,class_id,starts_at,ends_at,status,capacity_override,coach_id,classes(title,location_id,locations(name))").gte("starts_at", new Date().toISOString()).order("starts_at").limit(30),
   ]);
   const classes = (classRows ?? []) as unknown as ClassRow[];
-  const sessionRows = (sessions ?? []) as Array<{id:string;class_id:string;starts_at:string;ends_at:string;status:string;capacity_override:number|null;coach_id:string|null;classes:{title:string;location_id:string|null;locations:{name:string}|null}|null}>;
-  const locationIds = [...new Set(sessionRows.map((s) => s.classes?.location_id).filter((id): id is string => Boolean(id)))];
+  const sessionRows = (sessions ?? []) as Array<{id:string;class_id:string;starts_at:string;ends_at:string;status:string;capacity_override:number|null;coach_id:string|null;classes:{title:string;location_id:string|null;locations:{name:string}[] }[]|null}>;
+  const locationIds = [...new Set(sessionRows.map((s) => s.classes?.[0]?.location_id).filter((id): id is string => Boolean(id)))];
   const trainerResults = await Promise.all(locationIds.map(async (locationId) => ({ locationId, result: await supabase.rpc("list_location_trainers", { p_location_id: locationId }) })));
   const trainersByLocation = Object.fromEntries(trainerResults.map(({locationId,result}) => [locationId, (result.data ?? []) as Array<{user_id:string;full_name:string}>]));
   const params = await searchParams;
@@ -96,7 +96,7 @@ export default async function ClassManagementPage({
                   const locationId = s.classes?.location_id ?? "";
                   const trainers = locationId ? trainersByLocation[locationId] ?? [] : [];
                   return <div key={s.id} className="rounded-2xl bg-[#f7f6f3] p-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-bold">{s.classes?.title ?? "Class"}</p><p className="mt-1 text-xs text-black/45">{new Date(s.starts_at).toLocaleString("en-US", {dateStyle:"medium",timeStyle:"short"})} · {s.classes?.locations?.name ?? "Location not set"}</p></div><span className="text-xs text-black/45">{s.status}</span></div>
+                    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-bold">{s.classes?.[0]?.title ?? "Class"}</p><p className="mt-1 text-xs text-black/45">{new Date(s.starts_at).toLocaleString("en-US", {dateStyle:"medium",timeStyle:"short"})} · {s.classes?.[0]?.locations?.[0]?.name ?? "Location not set"}</p></div><span className="text-xs text-black/45">{s.status}</span></div>
                     <form action={assignSessionCoachAction} className="mt-4 flex flex-wrap items-center gap-2"><input type="hidden" name="session_id" value={s.id}/><select name="coach_id" defaultValue={s.coach_id ?? ""} className="min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs"><option value="">No trainer assigned</option>{trainers.map((trainer) => <option key={trainer.user_id} value={trainer.user_id}>{trainer.full_name}</option>)}</select><button disabled={!trainers.length && !s.coach_id} className="rounded-full bg-[#161616] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">SAVE TRAINER</button></form>
                     {!trainers.length && <p className="mt-2 text-[11px] text-black/40">No trainers assigned to this location yet.</p>}
                   </div>;
