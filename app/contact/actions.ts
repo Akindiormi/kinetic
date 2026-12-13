@@ -28,7 +28,7 @@ export async function updatePublicLeadAction(formData: FormData) {
   const leadId=String(formData.get("lead_id")??"");
   const status=String(formData.get("status")??"");
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(leadId)
-    || !["reviewing","contacted","closed"].includes(status)) redirect("/app/staff/leads?result=invalid");
+    || !["new","reviewing","contacted","closed"].includes(status)) redirect("/app/staff/leads?result=invalid");
   const {user,roles}=await getCurrentUserRoles();
   if(!user) redirect("/login");
   if(!hasAnyRole(roles,["owner","management","reception","staff"])) redirect("/app/staff");
