@@ -89,3 +89,14 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Schedule view shows class, location, date, time and status only; it does not display member booking or profile details.
 - [ ] Apply `202612130002_trainer_assigned_schedule.sql` after `202612130001_trainer_session_assignment.sql`.
 - [ ] Verify trainer and non-trainer access with separate test accounts against Supabase RLS.
+
+
+## Check-in and attendance update — 2026-12-13
+
+- [x] Owner settings page controls whether front-desk check-in is enabled per location and which supported methods are allowed.
+- [x] Staff workspace records a member arrival using account email lookup or a manual staff-confirmed method.
+- [x] Database RPC checks staff role, location, member role and owner-enabled method before recording attendance; action is written to the audit log.
+- [x] Staff attendance view is location-scoped by RLS.
+- [ ] Apply `202612130003_owner_configured_checkin.sql` after the trainer schedule migration.
+- [ ] Verify member lookup, role boundaries, disabled policies and attendance visibility against Supabase.
+- [ ] QR and member-entered codes are intentionally not offered until a secure token/code verification flow is implemented.
