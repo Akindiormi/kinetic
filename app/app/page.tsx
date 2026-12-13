@@ -21,6 +21,7 @@ export default async function MemberHomePage({
   const roles = (roleRows ?? []).map((row) => row.role as string);
   if (roles.includes("owner") || roles.includes("management")) redirect("/app/management");
   if (roles.some((role) => ["trainer", "reception", "staff"].includes(role))) redirect("/app/staff");
+  if (roles.includes("member") && !preferences) redirect("/app/onboarding");
 
   const displayName = profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "there";
   const params = await searchParams;
