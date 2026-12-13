@@ -254,3 +254,10 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Role assignment and removal are written to the audit log by database functions.
 - [ ] Apply `202612130014_owner_team_management.sql` after migration 013.
 - [ ] Test role boundaries with multiple gym locations and verify a user cannot be assigned into another location by manipulating form fields.
+
+
+## Membership price precision — 2026-12-13
+
+- [x] Membership plan creation accepts decimal major-unit prices (for example, 49.99) and converts them to minor units before storage.
+- [x] The plan form now allows cents and clearly labels the amount as a catalogue price, not a payment.
+- [ ] Confirm currency minor-unit rules when payment processing is integrated; this current catalogue implementation assumes two decimal places.
