@@ -14,7 +14,7 @@ export default async function MemberMembershipPage({searchParams}:{searchParams:
     supabase.from("membership_requests").select("id,status,created_at,membership_plans(name),locations(name)").eq("user_id",user.id).order("created_at",{ascending:false}),
   ]);
   const locationIds=[...new Set((roles??[]).map(r=>r.location_id).filter((id):id is string=>Boolean(id)))];
-  const {data:plans}=await supabase.from("membership_plans").select("id,name,description,price_cents,currency,billing_interval,locations(name)").eq("is_active",true).in("location_id",locationIds.length?locationIds:["00000000-0000-0000-0000-000000000000"]).order("price_cents");
+  const {data:plans}=await supabase.from("membership_plans").select("id,location_id,name,description,price_cents,currency,billing_interval,locations(name)").eq("is_active",true).in("location_id",locationIds.length?locationIds:["00000000-0000-0000-0000-000000000000"]).order("price_cents");
   const params=await searchParams;
   const notices:Record<string,string>={requested:"Your enrolment enquiry has been sent to the gym team.",invalid:"Choose a valid plan and try again.",error:"We could not send your enquiry. Please try again."};
   const money=(cents:number,currency:string)=>new Intl.NumberFormat("en-US",{style:"currency",currency}).format(cents/100);
