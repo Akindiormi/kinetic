@@ -70,3 +70,14 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Apply `202612120003_waitlist_and_staff_booking_controls.sql` after migrations `202612120001` and `202612120002`.
 - [ ] Verify waitlist promotion and staff decisions against the development Supabase database with concurrent booking tests.
 - [ ] Trainer-specific booking access is not enabled yet; it requires session-assignment-aware authorization before trainers can view member booking records.
+
+
+## Trainer and staff operations update — 2026-12-13
+
+- [x] Owner/management can assign a scheduled class session to a trainer assigned to that location (or a global trainer).
+- [x] Trainer options are returned by a permission-checked database function; member profile data is not made broadly readable.
+- [x] Staff task board with New, In progress, Awaiting someone and Completed states.
+- [x] Owner/management can create tasks; reception and staff roles can update task status through server actions and existing location-scoped RLS.
+- [ ] Apply `202612130001_trainer_session_assignment.sql` before using trainer assignment.
+- [ ] Trainer self-service schedule and assigned-member views remain unimplemented; trainer booking access remains deliberately disabled.
+- [ ] Staff task assignment, due-date editing, notifications and audit history remain unimplemented.
