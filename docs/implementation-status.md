@@ -443,3 +443,13 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Added a robots policy that allows public pages and disallows app and API paths.
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the final customer-owned production domain before launch and verify canonical/social preview output on that domain.
 - [ ] Confirm final public routes, indexing preferences and any location-specific SEO requirements with the gym owner.
+
+
+### Pro Shop discovery and enquiry follow-up — 2026-12-13
+
+- [x] Added public filters for active gym location and published product category; filter values are checked against available catalogue data.
+- [x] Product cards now route visitors to the matching published gym location's contact form.
+- [x] Product enquiries prefill an editable message with the product name; the visitor can review and change the message before submission.
+- [x] Changed catalogue price storage to PostgreSQL `bigint` so the database type supports the validated upper price bound.
+- [ ] Verify product enquiry submission and location targeting against Supabase after migrations 016 and 017 are applied.
+- [ ] No stock availability or product reservation is implied by submitting a contact enquiry.
