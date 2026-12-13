@@ -461,3 +461,10 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Explicitly recorded that the first three core migrations were previously believed applied and the owner-location bootstrap status is uncertain; target history must be reconciled before any apply.
 - [x] Documented the security test matrix and product boundaries; code-level CI is not evidence of live Supabase migration/RLS verification.
 - [ ] Reconcile the actual target project's migration history and schema with the runbook. No production migration has been applied by this work.
+
+
+## Pro Shop enquiry classification — 2026-12-13
+
+- [x] Product enquiry links now preselect a dedicated `product_enquiry` request type while retaining the editable product-specific message and location.
+- [x] Public lead validation accepts the dedicated product enquiry type; migration `202612130018_product_enquiry_type.sql` adds it to the database constraint.
+- [ ] Apply migration 018 after public lead capture migration 016 and verify staff lead inbox classification in Supabase.
