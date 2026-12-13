@@ -65,6 +65,7 @@ drop policy if exists "check_ins_staff_insert" on public.check_ins;
 
 -- Front-desk staff can review attendance at locations where they are assigned.
 drop policy if exists "check_ins_self_or_staff_read" on public.check_ins;
+drop policy if exists "check_ins_self_or_staff" on public.check_ins;
 create policy "check_ins_self_or_staff_read" on public.check_ins
 for select using (
   user_id = auth.uid()
