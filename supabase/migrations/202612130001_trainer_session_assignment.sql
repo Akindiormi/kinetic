@@ -55,3 +55,44 @@ revoke all on function public.list_location_trainers(uuid) from public;
 revoke all on function public.assign_session_coach(uuid, uuid) from public;
 grant execute on function public.list_location_trainers(uuid) to authenticated;
 grant execute on function public.assign_session_coach(uuid, uuid) to authenticated;
+
+
+-- Trainers do not manage front-desk booking approvals. Keep this RPC aligned with
+-- the staff workspace permissions even if called directly outside the UI.
+create or replace function public.decide_class_booking(p_booking_id uuid, p_decision text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_booking public.bookings%rowtype;
+  v_location_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if p_decision not in ('confirm','reject') then raise exception 'Invalid booking decision'; end if;
+
+  select b.* into v_booking from public.bookings b
+  where b.id = p_booking_id for update;
+  if not found then raise exception 'Booking not found'; end if;
+
+  select c.location_id into v_location_id
+  from public.class_sessions s
+  join public.classes c on c.id = s.class_id
+  where s.id = v_booking.session_id;
+
+  if not public.has_location_role(v_location_id, array['owner','management','reception']) then
+    raise exception 'You are not allowed to manage bookings for this location';
+  end if;
+  if v_booking.status <> 'requested' then raise exception 'Only requested bookings can be reviewed'; end if;
+
+  update public.bookings
+  set status = case when p_decision = 'confirm' then 'confirmed' else 'cancelled' end,
+      updated_at = now()
+  where id = p_booking_id;
+  return jsonb_build_object('result', case when p_decision = 'confirm' then 'confirmed' else 'rejected' end);
+end;
+$$;
+
+revoke all on function public.decide_class_booking(uuid, text) from public;
+grant execute on function public.decide_class_booking(uuid, text) to authenticated;
