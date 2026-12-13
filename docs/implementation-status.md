@@ -210,3 +210,11 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Added a security-definer RPC that authorizes staff at the request location and changes only status, internal note and review metadata.
 - [x] Updated the staff action to use the scoped RPC.
 - [ ] Apply `202612130010_secure_membership_request_updates.sql` during the consolidated migration rollout and verify role boundaries with member, reception, trainer and owner test accounts.
+
+
+## Membership enquiry private notes — 2026-12-13
+
+- [x] Moved internal staff notes out of the member-readable membership request row into a separate staff-only table.
+- [x] Added a migration that preserves existing notes before dropping the member-visible column.
+- [x] Updated the staff workspace to read notes through the staff-scoped relationship.
+- [ ] Apply `202612130011_private_membership_request_notes.sql` after migration 010 and verify members cannot read internal notes through direct API queries.
