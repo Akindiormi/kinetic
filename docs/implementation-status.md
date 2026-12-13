@@ -184,3 +184,11 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Apply `202612130009_public_testimonials.sql` after `202612130008_public_gym_profiles.sql`.
 - [ ] Confirm each testimonial is genuine and that the gym has permission to publish the quote and display name.
 - [ ] Verify public read and owner-write RLS against Supabase after consolidated migration application.
+
+
+## Public class content controls — 2026-12-13
+
+- [x] Owners and management can edit class names, public descriptions and default capacity.
+- [x] Class visibility can be toggled; inactive classes are removed from public class and schedule listings by existing active-class RLS/query filters.
+- [x] Changes revalidate management, public classes and schedule pages.
+- [ ] Verify active-class filtering and update RLS against live Supabase after consolidated migration rollout.
