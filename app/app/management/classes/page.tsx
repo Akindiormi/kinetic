@@ -10,6 +10,7 @@ type ClassRow = {
   title: string;
   description: string | null;
   capacity: number | null;
+  is_active: boolean;
   locations: { name: string } | null;
 };
 
