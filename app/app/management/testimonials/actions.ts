@@ -21,7 +21,8 @@ export async function saveTestimonialAction(formData:FormData){
 }
 export async function updateTestimonialAction(formData:FormData){
  const {supabase}=await ownerClient();const id=String(formData.get("id")??"");const locationId=String(formData.get("location_id")??"");
- const isPublished=formData.get("is_published")==="on";\n const permissionConfirmed=formData.get("permission_confirmed")==="on";
+ const isPublished=formData.get("is_published")==="on";
+ const permissionConfirmed=formData.get("permission_confirmed")==="on";
  const sortOrder=Number(formData.get("sort_order")??0);
  if(!id||!locationId||!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>999||(isPublished&&!permissionConfirmed))redirect("/app/management/testimonials?result=invalid");
  const {error}=await supabase.from("public_testimonials").update({is_published:isPublished,sort_order:sortOrder,publication_permission_confirmed:permissionConfirmed,permission_confirmed_by:permissionConfirmed? (await getCurrentUserRoles()).user?.id:null,permission_confirmed_at:permissionConfirmed?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",id).eq("location_id",locationId);
