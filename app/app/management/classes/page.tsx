@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, CalendarPlus, Plus, Clock3 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
-import { createClassAction, createSessionAction } from "./actions";
+import { createClassAction, createSessionAction, assignSessionCoachAction } from "./actions";
 
 type ClassRow = {
   id: string;
@@ -25,13 +25,13 @@ export default async function ClassManagementPage({
   const [{ data: locations }, { data: classRows }, { data: sessions }] = await Promise.all([
     supabase.from("locations").select("id,name,timezone").eq("is_active", true).order("name"),
     supabase.from("classes").select("id,title,description,capacity,locations(name)").order("title"),
-    supabase.from("class_sessions").select("id,class_id,starts_at,ends_at,status,capacity_override,classes(title)").gte("starts_at", new Date().toISOString()).order("starts_at").limit(30),
+    supabase.from("class_sessions").select("id,class_id,starts_at,ends_at,status,capacity_override,coach_id,classes(title,location_id,locations(name))").gte("starts_at", new Date().toISOString()).order("starts_at").limit(30),
   ]);
-  const classes = (classRows ?? []) as unknown as ClassRow[];
+  const classes = (classRows ?? []) as unknown as ClassRow[];\n  const sessionRows = (sessions ?? []) as Array<{id:string;class_id:string;starts_at:string;ends_at:string;status:string;capacity_override:number|null;coach_id:string|null;classes:{title:string;location_id:string|null;locations:{name:string}|null}|null}>;\n  const locationIds = [...new Set(sessionRows.map((s) => s.classes?.location_id).filter((id): id is string => Boolean(id)))];\n  const trainerResults = await Promise.all(locationIds.map(async (locationId) => ({ locationId, result: await supabase.rpc("list_location_trainers", { p_location_id: locationId }) })));\n  const trainersByLocation = Object.fromEntries(trainerResults.map(({locationId,result}) => [locationId, (result.data ?? []) as Array<{user_id:string;full_name:string}>]));
   const params = await searchParams;
   const resultMessages: Record<string, string> = {
     "class-created": "Class type created.",
-    "session-created": "Session scheduled.",
+    "session-created": "Session scheduled.",\n    "coach-assigned": "Trainer assignment updated.",\n    "coach-error": "Trainer could not be assigned. Confirm the user has a trainer role at this location and apply the trainer-assignment migration.",
     invalid: "Check the details. Sessions must end after they start and be scheduled in the future.",
     error: "The class could not be created. Check your location access.",
     "session-error": "The session could not be scheduled. Check the selected class and your access.",
@@ -79,14 +79,22 @@ export default async function ClassManagementPage({
               <label className="text-xs font-bold">START DATE AND TIME (UTC)<input name="starts_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
               <label className="text-xs font-bold">END DATE AND TIME (UTC)<input name="ends_at" type="datetime-local" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
               <label className="text-xs font-bold">CAPACITY OVERRIDE <span className="font-normal text-black/40">(OPTIONAL)</span><input name="capacity_override" type="number" min="1" max="500" placeholder="Use class default" className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm"/></label>
-              <p className="text-xs leading-5 text-black/45">Enter session times in UTC for now. Location-timezone conversion and coach assignment will be added in the next scheduling pass.</p>
+              <p className="text-xs leading-5 text-black/45">Enter session times in UTC for now. Location-timezone conversion is still pending. Assignments are restricted to trainers authorized for the class location.</p>
               <button disabled={!classes.length} className="orange-button pill inline-flex items-center justify-center gap-2 px-5 py-4 text-xs font-extrabold disabled:opacity-40">PUBLISH SESSION <CalendarPlus size={15}/></button>
               {!classes.length && <p className="text-xs text-amber-700">Create a class type first.</p>}
             </form>
             <div className="mt-8 border-t border-black/10 pt-6">
               <h3 className="text-sm font-bold">UPCOMING SESSIONS</h3>
               <div className="mt-3 space-y-2">
-                {(sessions ?? []).length ? (sessions ?? []).map((s) => <div key={s.id} className="flex items-center justify-between gap-3 rounded-2xl bg-[#f7f6f3] p-4"><div><p className="text-sm font-bold">{(s.classes as {title?:string} | null)?.title ?? "Class"}</p><p className="mt-1 text-xs text-black/45">{new Date(s.starts_at).toLocaleString("en-US", {dateStyle:"medium",timeStyle:"short"})}</p></div><span className="text-xs text-black/45">{s.status}</span></div>) : <p className="text-sm text-black/45">No upcoming sessions have been published.</p>}
+                {sessionRows.length ? sessionRows.map((s) => {
+                  const locationId = s.classes?.location_id ?? "";
+                  const trainers = locationId ? trainersByLocation[locationId] ?? [] : [];
+                  return <div key={s.id} className="rounded-2xl bg-[#f7f6f3] p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-bold">{s.classes?.title ?? "Class"}</p><p className="mt-1 text-xs text-black/45">{new Date(s.starts_at).toLocaleString("en-US", {dateStyle:"medium",timeStyle:"short"})} · {s.classes?.locations?.name ?? "Location not set"}</p></div><span className="text-xs text-black/45">{s.status}</span></div>
+                    <form action={assignSessionCoachAction} className="mt-4 flex flex-wrap items-center gap-2"><input type="hidden" name="session_id" value={s.id}/><select name="coach_id" defaultValue={s.coach_id ?? ""} className="min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs"><option value="">No trainer assigned</option>{trainers.map((trainer) => <option key={trainer.user_id} value={trainer.user_id}>{trainer.full_name}</option>)}</select><button disabled={!trainers.length && !s.coach_id} className="rounded-full bg-[#161616] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">SAVE TRAINER</button></form>
+                    {!trainers.length && <p className="mt-2 text-[11px] text-black/40">No trainers assigned to this location yet.</p>}
+                  </div>;
+                }) : <p className="text-sm text-black/45">No upcoming sessions have been published.</p>}
               </div>
             </div>
           </section>
