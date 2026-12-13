@@ -36,7 +36,7 @@ export default async function StaffTasksPage({ searchParams }: { searchParams: P
   ]);
   const rows = (tasks ?? []) as unknown as TaskRow[];
   const canAssign = hasAnyRole(roles, ["owner","management"]);
-  const staffByLocation = canAssign ? Object.fromEntries(await Promise.all([...new Set(rows.map(row=>row.location_id))].map(async locationId=>{const {data}=await supabase.rpc("list_location_staff",{p_location_id:locationId});return [locationId,(data??[]) as Array<{user_id:string;full_name:string;role:string}>]}))) : {};
+  const staffByLocation: Record<string, Array<{user_id:string;full_name:string;role:string}>> = canAssign ? Object.fromEntries(await Promise.all([...new Set(rows.map(row=>row.location_id))].map(async locationId=>{const {data}=await supabase.rpc("list_location_staff",{p_location_id:locationId});return [locationId,(data??[]) as Array<{user_id:string;full_name:string;role:string}>]}))) : {};
   const canCreate = hasAnyRole(roles, ["owner","management"]);
   const notices:Record<string,string> = {
     created:"Task added to the staff board.",
