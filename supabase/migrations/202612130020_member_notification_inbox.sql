@@ -105,6 +105,30 @@ create trigger waitlist_offer_notification_insert
 after insert or update of status on public.waitlist_entries
 for each row execute function public.create_waitlist_offer_notification();
 
+-- Backfill notifications for any offer created after migration 019 but before this inbox existed.
+insert into public.member_notifications(
+  user_id, location_id, notification_type, title, body, href, metadata
+)
+select
+  w.user_id,
+  c.location_id,
+  'waitlist_offer',
+  'A class place is available',
+  'A place opened in ' || c.title || '. Accept or decline your offer in My Bookings before the deadline.',
+  '/app/bookings',
+  jsonb_build_object('session_id', w.session_id, 'offer_expires_at', w.offer_expires_at)
+from public.waitlist_entries w
+join public.class_sessions s on s.id = w.session_id
+join public.classes c on c.id = s.class_id
+where w.status = 'offered'
+  and w.offer_expires_at > now()
+  and not exists (
+    select 1 from public.member_notifications n
+    where n.user_id = w.user_id
+      and n.notification_type = 'waitlist_offer'
+      and n.metadata ->> 'session_id' = w.session_id::text
+  );
+
 revoke all on function public.mark_member_notification_read(uuid) from public;
 revoke all on function public.mark_all_member_notifications_read() from public;
 revoke all on function public.create_waitlist_offer_notification() from public;
