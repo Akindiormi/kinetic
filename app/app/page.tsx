@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveMemberProfileAction } from "./profile-actions";
-import { ArrowUpRight, CalendarDays, CircleUserRound, LogOut, Target, UserRound, Dumbbell, Activity, MessageCircle } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CircleUserRound, LogOut, Target, UserRound, Dumbbell, Activity, MessageCircle, CreditCard } from "lucide-react";
 
 export default async function MemberHomePage({
   searchParams,
@@ -86,6 +86,7 @@ export default async function MemberHomePage({
             <Link href="/app/bookings" className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">MANAGE MY BOOKINGS <ArrowUpRight size={14}/></Link></article>
             <article className="rounded-[26px] bg-white p-7"><Activity className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">My attendance</h2><p className="mt-2 text-sm leading-6 text-black/50">See the visits your gym has recorded against your account.</p><Link href="/app/attendance" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">VIEW ATTENDANCE HISTORY <ArrowUpRight size={14}/></Link></article>
             <article className="rounded-[26px] bg-white p-7"><Dumbbell className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">Training that travels</h2><p className="mt-2 text-sm leading-6 text-black/50">Your saved preferences can guide future gym and away-from-gym training recommendations.</p><Link href="/app/workouts" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">EXPLORE WORKOUTS <ArrowUpRight size={14}/></Link></article>
+            <article className="rounded-[26px] bg-white p-7"><CreditCard className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">My membership</h2><p className="mt-2 text-sm leading-6 text-black/50">Review your membership records and explore plans offered by your gym.</p><Link href="/app/membership" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">VIEW MEMBERSHIP <ArrowUpRight size={14}/></Link></article>
             <article className="rounded-[26px] bg-white p-7"><MessageCircle className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">Ask your trainer</h2><p className="mt-2 text-sm leading-6 text-black/50">Send a question and review replies from your gym team in one place.</p><Link href="/app/ask-trainer" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">OPEN TRAINER MESSAGES <ArrowUpRight size={14}/></Link></article>
           </aside>
         </div>
