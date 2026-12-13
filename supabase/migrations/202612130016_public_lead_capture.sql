@@ -42,7 +42,7 @@ as $$
 declare lead_location_id uuid;
 begin
   if auth.uid() is null then raise exception 'Authentication required'; end if;
-  if p_status not in ('reviewing','contacted','closed') then raise exception 'Invalid lead status'; end if;
+  if p_status not in ('new','reviewing','contacted','closed') then raise exception 'Invalid lead status'; end if;
   select location_id into lead_location_id from public.public_leads where id=p_lead_id;
   if lead_location_id is null then raise exception 'Lead not found'; end if;
   if not public.has_location_role(lead_location_id,array['owner','management','reception','staff']) then
