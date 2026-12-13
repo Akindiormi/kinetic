@@ -19,7 +19,8 @@ const steps = [
 export default async function HomePage() {
   const supabase = await createClient();
   const { data: publicProfiles } = await supabase.from("gym_settings").select("setting_value").eq("setting_key", "public_profile").limit(1);
-  const publicProfile = publicProfiles?.[0]?.setting_value as unknown as Record<string, string> | undefined;
+  const candidateProfile = publicProfiles?.[0]?.setting_value as unknown as (Record<string, string> & {published?:boolean}) | undefined;
+  const publicProfile = candidateProfile?.published === true ? candidateProfile : undefined;
   const { data: testimonials } = await supabase.from("public_testimonials").select("id,display_name,quote,attribution").eq("is_published", true).order("sort_order").limit(6);
   return (
     <main>
