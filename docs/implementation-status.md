@@ -324,3 +324,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - Security/RLS review across all migrations and multi-location roles; test with separate accounts.
 - Legal review of US membership/auto-renewal/cancellation, privacy, waiver/e-sign and SMS consent wording.
 - Production monitoring, backup/restore rehearsal, support runbook and launch checklist.
+
+
+### Onboarding validation follow-up — 2026-12-13
+- [x] Onboarding validates full name, experience-level values and phone-number characters on the server, not only in browser controls.
+- [x] Input lists are trimmed, bounded per item and capped to prevent oversized preference payloads.
+- [x] Validation and save failures return to the onboarding form with visible feedback; successful saves continue to the member dashboard.
+- [ ] Gym/location selection is intentionally not enabled yet. New accounts receive a global baseline member role; the product owner must decide whether a member chooses a location, receives an invitation, or becomes associated through an approved membership/enrolment flow. Do not allow arbitrary self-assignment to a gym before that access rule is agreed.
+- [ ] Test first signup, email confirmation, role bootstrap, onboarding save, invalid submission and returning-member routing with separate Supabase accounts after the migration set is applied.
