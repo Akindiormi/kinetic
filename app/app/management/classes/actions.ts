@@ -69,3 +69,24 @@ export async function assignSessionCoachAction(formData: FormData) {
   revalidatePath("/app/staff");
   redirect("/app/management/classes?result=coach-assigned");
 }
+
+export async function updateClassDetailsAction(formData: FormData) {
+  const supabase = await requireManager();
+  const classId = String(formData.get("class_id") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const rawCapacity = String(formData.get("capacity") ?? "").trim();
+  const capacity = rawCapacity ? Number(rawCapacity) : null;
+  const isActive = formData.get("is_active") === "on";
+  if (!classId || !title || (capacity !== null && (!Number.isInteger(capacity) || capacity < 1 || capacity > 500))) {
+    redirect("/app/management/classes?result=invalid");
+  }
+  const { error } = await supabase.from("classes").update({
+    title, description: description || null, capacity, is_active: isActive, updated_at: new Date().toISOString(),
+  }).eq("id", classId);
+  if (error) redirect("/app/management/classes?result=error");
+  revalidatePath("/app/management/classes");
+  revalidatePath("/classes");
+  revalidatePath("/schedule");
+  redirect("/app/management/classes?result=class-updated");
+}
