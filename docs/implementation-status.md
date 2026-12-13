@@ -192,3 +192,13 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Class visibility can be toggled; inactive classes are removed from public class and schedule listings by existing active-class RLS/query filters.
 - [x] Changes revalidate management, public classes and schedule pages.
 - [ ] Verify active-class filtering and update RLS against live Supabase after consolidated migration rollout.
+
+
+## Public profile publication and privacy gate — 2026-12-13
+
+- [x] Added an explicit owner-controlled publish checkbox to each location's public profile.
+- [x] Tightened the anonymous/authenticated read policy so only profiles with `setting_value.published = true` are visible.
+- [x] Public homepage and Contact page use only explicitly published profiles.
+- [x] Saving publication changes revalidates public routes.
+- [ ] Existing profiles remain private until an owner explicitly publishes them after reviewing the details.
+- [ ] Apply the updated `202612130008_public_gym_profiles.sql` migration and verify anonymous RLS behavior.
