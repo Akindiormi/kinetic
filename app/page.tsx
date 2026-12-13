@@ -20,6 +20,7 @@ export default async function HomePage() {
   const supabase = await createClient();
   const { data: publicProfiles } = await supabase.from("gym_settings").select("setting_value").eq("setting_key", "public_profile").limit(1);
   const publicProfile = publicProfiles?.[0]?.setting_value as unknown as Record<string, string> | undefined;
+  const { data: testimonials } = await supabase.from("public_testimonials").select("id,display_name,quote,attribution").eq("is_published", true).order("sort_order").limit(6);
   return (
     <main>
       <header className="sticky top-0 z-50 border-b border-black/5 bg-[#faf9f7]/90 backdrop-blur-xl">
@@ -76,6 +77,8 @@ export default async function HomePage() {
         <div className="grid gap-8 border-t border-black/15 pt-8 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([number,title,description])=><div key={number}><span className="display-font text-sm font-bold text-[#ee7640]">{number}</span><div className="my-6 flex h-20 w-20 items-center justify-center rounded-full border border-black/15 text-2xl"><MoveUpRight/></div><h3 className="display-font text-sm font-black">{title}</h3><p className="mt-3 max-w-[220px] text-sm leading-6 text-black/55">{description}</p></div>)}</div>
       </section>
 
+
+      {(testimonials?.length ?? 0) > 0 && <section className="container-wide pb-24"><div className="mb-10"><p className="section-label text-[#ee7640]">COMMUNITY VOICES</p><h2 className="display-font mt-3 text-4xl font-black tracking-[-.07em] md:text-6xl">WORDS FROM<br/>OUR PEOPLE<span className="text-[#ee7640]">.</span></h2></div><div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{testimonials?.map(item=><article key={item.id} className="rounded-[24px] bg-white p-7"><p className="display-font text-3xl text-[#ee7640]">“</p><p className="text-sm leading-7 text-black/70">{item.quote}</p><p className="mt-6 text-xs font-extrabold">{item.display_name}</p>{item.attribution&&<p className="mt-1 text-xs text-black/40">{item.attribution}</p>}</article>)}</div></section>}
       <section className="container-wide pb-24">
         <div className="rounded-[30px] bg-[#ee7640] p-8 text-white md:p-14"><div className="flex flex-col justify-between gap-8 md:flex-row md:items-end"><div><p className="section-label text-white/70">Your next chapter</p><h2 className="display-font mt-4 text-4xl font-black leading-none tracking-[-.08em] md:text-6xl">MAKE ROOM<br/>TO MOVE.</h2></div><div className="max-w-sm"><p className="text-sm leading-6 text-white/85">Explore membership options and find the right way to get started. Final plans and pricing will be confirmed by the gym.</p><a href="#contact" className="mt-6 inline-flex items-center gap-4 rounded-full bg-white px-6 py-3 text-xs font-extrabold text-black">ASK ABOUT MEMBERSHIP <ArrowUpRight size={16}/></a></div></div></div>
       </section>
