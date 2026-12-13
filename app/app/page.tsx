@@ -23,6 +23,21 @@ export default async function MemberHomePage({
   if (roles.some((role) => ["trainer", "reception", "staff"].includes(role))) redirect("/app/staff");
   if (roles.includes("member") && !preferences) redirect("/app/onboarding");
 
+  const [{ data: nextBookings }, { data: activeMemberships }, { data: activeWorkouts }, { count: visitCount }] = await Promise.all([
+    supabase.from("bookings").select("status,class_sessions!inner(starts_at,classes(title,locations(name,timezone)))").eq("user_id", user.id).in("status", ["requested", "confirmed"]).gte("class_sessions.starts_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(5),
+    supabase.from("memberships").select("id,status,membership_plans(name),locations(name)").eq("user_id", user.id).eq("status", "active").limit(5),
+    supabase.from("member_workout_assignments").select("id").eq("member_id", user.id).eq("status", "active"),
+    supabase.from("check_ins").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+  ]);
+  const nextBooking = (nextBookings ?? []).sort((a, b) => {
+    const aSession = Array.isArray(a.class_sessions) ? a.class_sessions[0] : a.class_sessions;
+    const bSession = Array.isArray(b.class_sessions) ? b.class_sessions[0] : b.class_sessions;
+    return new Date(aSession?.starts_at ?? 0).getTime() - new Date(bSession?.starts_at ?? 0).getTime();
+  })[0];
+  const nextSession = nextBooking ? (Array.isArray(nextBooking.class_sessions) ? nextBooking.class_sessions[0] : nextBooking.class_sessions) : null;
+  const nextClass = nextSession ? (Array.isArray(nextSession.classes) ? nextSession.classes[0] : nextSession.classes) : null;
+  const activeMembership = activeMemberships?.[0];
+  const membershipPlan = activeMembership ? (Array.isArray(activeMembership.membership_plans) ? activeMembership.membership_plans[0] : activeMembership.membership_plans) : null;
   const displayName = profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "there";
   const params = await searchParams;
   const goals = Array.isArray(preferences?.goals) ? preferences.goals.join(", ") : "";
@@ -59,6 +74,13 @@ export default async function MemberHomePage({
         {params.profile === "saved" && <p role="status" className="mt-5 rounded-2xl bg-green-50 p-4 text-sm text-green-800">Your profile and training preferences have been saved.</p>}
         {params.profile === "error" && <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm text-red-800">We could not save your profile. Please try again.</p>}
         {params.profile === "invalid" && <p role="alert" className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Please enter your name and choose a valid experience level.</p>}
+
+        <section className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <article className="rounded-[22px] bg-white p-5"><p className="section-label text-[#ee7640]">NEXT CLASS</p>{nextSession ? <><h2 className="mt-3 text-lg font-bold">{nextClass?.title ?? "Booked session"}</h2><p className="mt-1 text-xs text-black/50">{new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:nextClass?.locations?.timezone || "UTC",timeZoneName:"short"}).format(new Date(nextSession.starts_at))}</p><p className="mt-2 text-[10px] font-bold text-[#ee7640]">{nextBooking?.status === "requested" ? "AWAITING APPROVAL" : "CONFIRMED"}</p></> : <><p className="mt-3 text-sm font-semibold">Nothing scheduled</p><Link href="/app/classes" className="mt-2 inline-flex text-xs font-bold text-[#ee7640]">FIND A CLASS</Link></>}</article>
+          <article className="rounded-[22px] bg-white p-5"><p className="section-label text-[#ee7640]">MEMBERSHIP</p>{activeMembership ? <><h2 className="mt-3 text-lg font-bold">{membershipPlan?.name ?? "Active membership"}</h2><p className="mt-1 text-xs text-black/50">{Array.isArray(activeMembership.locations) ? activeMembership.locations[0]?.name : activeMembership.locations?.name ?? "Your gym"}</p><p className="mt-2 text-[10px] font-bold text-green-700">ACTIVE</p></> : <><p className="mt-3 text-sm font-semibold">No active membership</p><Link href="/app/membership" className="mt-2 inline-flex text-xs font-bold text-[#ee7640]">VIEW MEMBERSHIP</Link></>}</article>
+          <article className="rounded-[22px] bg-white p-5"><p className="section-label text-[#ee7640]">YOUR WORKOUTS</p><h2 className="mt-3 text-2xl font-black tabular-nums">{activeWorkouts?.length ?? 0}</h2><p className="mt-1 text-xs text-black/50">Active assigned plans</p><Link href="/app/workouts" className="mt-2 inline-flex text-xs font-bold text-[#ee7640]">OPEN WORKOUTS</Link></article>
+          <article className="rounded-[22px] bg-white p-5"><p className="section-label text-[#ee7640]">RECORDED VISITS</p><h2 className="mt-3 text-2xl font-black tabular-nums">{visitCount ?? 0}</h2><p className="mt-1 text-xs text-black/50">Check-ins on your account</p><Link href="/app/attendance" className="mt-2 inline-flex text-xs font-bold text-[#ee7640]">VIEW ATTENDANCE</Link></article>
+        </section>
 
         <div className="mt-9 grid gap-8 lg:grid-cols-[1.25fr_.75fr]">
           <section className="rounded-[26px] bg-white p-6 md:p-8">
