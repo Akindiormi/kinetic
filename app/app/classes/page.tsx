@@ -13,6 +13,14 @@ type SessionRow = {
   classes: { title: string; description: string | null; capacity: number | null; locations: { name: string; timezone: string } | null } | null;
 };
 
+function formatGymTime(value: string, timezone: string | null | undefined, includeDate = false) {
+  const options: Intl.DateTimeFormatOptions = includeDate
+    ? { weekday: "short", month: "short", day: "numeric", timeZone: timezone || "UTC", timeZoneName: "short" }
+    : { hour: "numeric", minute: "2-digit", timeZone: timezone || "UTC", timeZoneName: "short" };
+  try { return new Intl.DateTimeFormat("en-US", options).format(new Date(value)); }
+  catch { return new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" }).format(new Date(value)); }
+}
+
 export default async function MemberClassesPage({
   searchParams,
 }: {
@@ -64,7 +72,7 @@ export default async function MemberClassesPage({
             return <article key={session.id} className="rounded-[24px] bg-white p-6">
               <div className="flex items-start justify-between gap-3"><div><p className="section-label text-[#ee7640]">{cls?.locations?.name ?? "GYM SESSION"}</p><h3 className="display-font mt-2 text-2xl font-black tracking-[-.05em]">{cls?.title ?? "Class"}</h3></div><span className="rounded-full bg-[#f3f2ef] px-3 py-2 text-xs font-bold">{capacity ? `Capacity ${capacity}` : "Open capacity"}</span></div>
               {cls?.description && <p className="mt-3 text-sm leading-6 text-black/55">{cls.description}</p>}
-              <div className="mt-5 flex flex-wrap gap-4 text-xs text-black/55"><span className="inline-flex items-center gap-2"><CalendarDays size={14}/>{new Date(session.starts_at).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span><span className="inline-flex items-center gap-2"><Clock3 size={14}/>{new Date(session.starts_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})} – {new Date(session.ends_at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</span></div>
+              <div className="mt-5 flex flex-wrap gap-4 text-xs text-black/55"><span className="inline-flex items-center gap-2"><CalendarDays size={14}/>{formatGymTime(session.starts_at, cls?.locations?.timezone, true)}</span><span className="inline-flex items-center gap-2"><Clock3 size={14}/>{formatGymTime(session.starts_at, cls?.locations?.timezone)} – {formatGymTime(session.ends_at, cls?.locations?.timezone)}</span></div>
               <div className="mt-6 border-t border-black/10 pt-4">{booking ? <div className="space-y-1"><p className={`text-xs font-bold ${booking.source === "booking" && booked === "confirmed" ? "text-green-700" : "text-amber-700"}`}>YOUR STATUS: {booking.source === "promoted" ? (booked === "requested" ? "PROMOTED FROM WAITLIST — AWAITING APPROVAL" : "PROMOTED FROM WAITLIST — CONFIRMED") : booked === "waiting" ? "WAITLISTED" : booked === "offered" ? "WAITLIST OFFERED — CHECK YOUR BOOKINGS" : booked.toUpperCase()}</p>{booking.position !== null && <p className="text-xs text-black/50">Waitlist position: {booking.position}</p>}{booking.source === "promoted" && <p className="text-xs text-black/50">A place has been created in your bookings. No separate acceptance is required.</p>}</div> : <form action={bookSessionAction}><input type="hidden" name="session_id" value={session.id}/><button className="orange-button pill w-full px-5 py-3.5 text-xs font-extrabold">REQUEST A PLACE</button></form>}</div>
             </article>;
           }) : <div className="rounded-[24px] bg-white p-8 md:col-span-2"><h3 className="font-bold">No upcoming sessions yet.</h3><p className="mt-2 text-sm text-black/50">Your gym has not published a schedule. Check back when new classes are added.</p></div>}
