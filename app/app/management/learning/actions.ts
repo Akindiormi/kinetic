@@ -105,3 +105,114 @@ export async function requestAiFitnessVideoAction(formData: FormData) {
   revalidatePath("/app/management/learning");
   redirect("/app/management/learning?result=requested");
 }
+
+
+export async function startKlingVideoGenerationAction(formData: FormData) {
+  const requestId = String(formData.get("request_id") ?? "");
+  if (!uuidPattern.test(requestId)) redirect("/app/management/learning?result=invalid");
+  const { user, roles } = await getCurrentUserRoles();
+  if (!user) redirect("/login");
+  if (!hasAnyRole(roles, ["owner","management"])) redirect("/app/staff");
+  const apiKey = process.env.KLING_API_KEY;
+  if (!apiKey) redirect("/app/management/learning?result=provider-not-configured");
+
+  const supabase = await createClient();
+  const { data: request, error: readError } = await supabase.from("fitness_video_generation_requests")
+    .select("id,title,exercise_or_topic,visual_style,target_duration_seconds,creative_brief,status,provider_job_id")
+    .eq("id", requestId).maybeSingle();
+  if (readError || !request) redirect("/app/management/learning?result=request-not-found");
+  if (request.status !== "queued" || request.provider_job_id) redirect("/app/management/learning?result=already-submitted");
+  if (request.target_duration_seconds < 3 || request.target_duration_seconds > 30) {
+    redirect("/app/management/learning?result=duration-unsupported");
+  }
+
+  const styleGuide = request.visual_style === "realistic_coach"
+    ? "Photorealistic professional fitness coach in a clean, well-equipped modern gym."
+    : request.visual_style === "anatomy_explainer"
+      ? "High-quality educational 3D anatomy visualization with accurate human musculature."
+      : "Clean premium motion graphics for a professional fitness education brand.";
+  const prompt = [
+    "Create a short, clear, educational fitness instruction video for the KINETIC gym learning platform.",
+    styleGuide,
+    `Lesson title: ${request.title}. Exercise or topic: ${request.exercise_or_topic}.`,
+    request.creative_brief,
+    "Show controlled, anatomically plausible movement. Keep the camera framing clear enough to see the full exercise technique. Avoid impossible joint positions, extra limbs, distorted equipment, unsafe loading, fast cuts, logos, watermarks, or unreadable on-screen text.",
+    "This is an educational visual draft and must be reviewed by a qualified trainer before publication."
+  ].join("\n");
+
+  let response: Response;
+  try {
+    response = await fetch("https://api-singapore.klingai.com/text-to-video/kling-4.0", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt,
+        settings: { duration: request.target_duration_seconds, resolution: "720p", aspect_ratio: "16:9" },
+        options: { watermark_info: { enabled: false } }
+      }),
+      cache: "no-store",
+    });
+  } catch {
+    redirect("/app/management/learning?result=provider-network-error");
+  }
+  const payload = await response.json().catch(() => null) as {code?:number;message?:string;data?:{id?:string;status?:string}} | null;
+  const taskId = payload?.data?.id;
+  if (!response.ok || payload?.code !== 0 || !taskId) {
+    redirect("/app/management/learning?result=provider-submit-error");
+  }
+  const { error } = await supabase.from("fitness_video_generation_requests").update({
+    provider: "kling", provider_job_id: taskId, status: "processing", error_message: null, updated_at: new Date().toISOString(),
+  }).eq("id", requestId).eq("status", "queued");
+  if (error) redirect("/app/management/learning?result=provider-save-error");
+  revalidatePath("/app/management/learning");
+  redirect("/app/management/learning?result=generation-started");
+}
+
+export async function refreshKlingVideoGenerationAction(formData: FormData) {
+  const requestId = String(formData.get("request_id") ?? "");
+  if (!uuidPattern.test(requestId)) redirect("/app/management/learning?result=invalid");
+  const { user, roles } = await getCurrentUserRoles();
+  if (!user) redirect("/login");
+  if (!hasAnyRole(roles, ["owner","management"])) redirect("/app/staff");
+  const apiKey = process.env.KLING_API_KEY;
+  if (!apiKey) redirect("/app/management/learning?result=provider-not-configured");
+  const supabase = await createClient();
+  const { data: request, error: readError } = await supabase.from("fitness_video_generation_requests")
+    .select("id,provider,provider_job_id,status").eq("id", requestId).maybeSingle();
+  if (readError || !request || request.provider !== "kling" || !request.provider_job_id) {
+    redirect("/app/management/learning?result=request-not-found");
+  }
+  let response: Response;
+  try {
+    response = await fetch(`https://api-singapore.klingai.com/tasks?task_ids=${encodeURIComponent(request.provider_job_id)}`, {
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+  } catch {
+    redirect("/app/management/learning?result=provider-network-error");
+  }
+  const payload = await response.json().catch(() => null) as {
+    code?:number; data?:Array<{id?:string;status?:string;message?:string;outputs?:Array<{type?:string;id?:string;url?:string}>}>
+  } | null;
+  const task = payload?.data?.find(item => item.id === request.provider_job_id);
+  if (!response.ok || payload?.code !== 0 || !task) redirect("/app/management/learning?result=provider-poll-error");
+
+  const now = new Date().toISOString();
+  if (task.status === "succeeded") {
+    const output = task.outputs?.find(item => item.type === "video" && typeof item.url === "string" && item.url.startsWith("https://"));
+    if (!output?.url) redirect("/app/management/learning?result=provider-output-missing");
+    const { error } = await supabase.from("fitness_video_generation_requests").update({
+      status: "review_required", generated_video_url: output.url, generated_video_id: output.id ?? null,
+      generated_at: now, updated_at: now, error_message: null,
+    }).eq("id", requestId);
+    if (error) redirect("/app/management/learning?result=provider-save-error");
+  } else if (task.status === "failed") {
+    await supabase.from("fitness_video_generation_requests").update({
+      status: "failed", error_message: (task.message ?? "The video provider reported a generation failure.").slice(0, 1000), updated_at: now,
+    }).eq("id", requestId);
+  } else {
+    await supabase.from("fitness_video_generation_requests").update({ status: "processing", updated_at: now }).eq("id", requestId);
+  }
+  revalidatePath("/app/management/learning");
+  redirect("/app/management/learning?result=status-refreshed");
+}
