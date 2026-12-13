@@ -13,9 +13,13 @@ export default async function MemberWorkoutsPage() {
       .eq("member_id",user.id).eq("status","active").order("created_at",{ascending:false}),
     supabase.from("member_preferences").select("preferred_activities,experience_level,equipment_preferences").eq("user_id",user.id).maybeSingle(),
   ]);
+  const {data:memberLocations}=await supabase.from("role_assignments")
+    .select("location_id").eq("user_id",user.id).eq("role","member").not("location_id","is",null);
+  const locationIds=[...new Set((memberLocations??[]).map(item=>item.location_id).filter((id):id is string=>Boolean(id)))];
   const {data:library}=await supabase.from("workout_plans")
     .select("id,title,description,activity_type,difficulty,duration_minutes,away_friendly,equipment_needed,safety_notes,workout_exercises(id,name,instructions,sets,reps,duration_seconds,rest_seconds,sort_order)")
-    .eq("is_published",true).order("created_at",{ascending:false}).limit(30);
+    .eq("is_published",true).in("location_id",locationIds.length?locationIds:["00000000-0000-0000-0000-000000000000"])
+    .order("created_at",{ascending:false}).limit(30);
   const assignedIds=new Set((assigned??[]).map(a=>a.workout_plans?.[0]?.id).filter(Boolean));
   const recommendations=(library??[]).filter(plan=>!assignedIds.has(plan.id));
   const activities=Array.isArray(preferences?.preferred_activities)?preferences.preferred_activities.join(", "):"";
