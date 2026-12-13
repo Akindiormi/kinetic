@@ -37,7 +37,15 @@ export async function saveNotificationPreferencesAction(formData: FormData) {
       source: "member_notification_preferences",
       withdrawn_at: smsEnabled ? null : new Date().toISOString(),
     });
-    if (consentError) redirect("/app/preferences/notifications?result=consent_error");
+    if (consentError) {
+      await supabase.from("member_notification_preferences").upsert({
+        user_id: user.id,
+        email_enabled: emailEnabled,
+        sms_enabled: wasSmsConsented,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id" });
+      redirect("/app/preferences/notifications?result=consent_error");
+    }
   }
 
   revalidatePath("/app/preferences/notifications");
