@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { saveMemberProfileAction } from "./profile-actions";
-import { ArrowUpRight, CalendarDays, CircleUserRound, LogOut, Target, UserRound, Dumbbell } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CircleUserRound, LogOut, Target, UserRound, Dumbbell, Activity } from "lucide-react";
 
 export default async function MemberHomePage({
   searchParams,
@@ -84,6 +84,7 @@ export default async function MemberHomePage({
             <article className="rounded-[26px] bg-[#ee7640] p-7 text-white"><Target size={25}/><p className="section-label mt-7 text-white/70">YOUR DIRECTION</p><h2 className="display-font mt-3 text-3xl font-black leading-tight tracking-[-.06em]">PROGRESS THAT FITS YOUR LIFE.</h2><p className="mt-4 text-sm leading-6 text-white/80">Your goals are personal. KINETIC is designed to support steady progress without comparison or pressure.</p></article>
             <article className="rounded-[26px] bg-white p-7"><CalendarDays className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">Classes and sessions</h2><p className="mt-2 text-sm leading-6 text-black/50">Your class schedule and booking tools will appear here once the gym publishes its sessions and booking policies.</p><Link href="/app/classes" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">VIEW CLASS SCHEDULE <ArrowUpRight size={14}/></Link>
             <Link href="/app/bookings" className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">MANAGE MY BOOKINGS <ArrowUpRight size={14}/></Link></article>
+            <article className="rounded-[26px] bg-white p-7"><Activity className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">My attendance</h2><p className="mt-2 text-sm leading-6 text-black/50">See the visits your gym has recorded against your account.</p><Link href="/app/attendance" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">VIEW ATTENDANCE HISTORY <ArrowUpRight size={14}/></Link></article>
             <article className="rounded-[26px] bg-white p-7"><Dumbbell className="text-[#ee7640]" size={23}/><h2 className="mt-5 font-bold">Training that travels</h2><p className="mt-2 text-sm leading-6 text-black/50">Your saved preferences can guide future gym and away-from-gym training recommendations.</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-black/35">WORKOUTS MODULE NEXT <ArrowUpRight size={14}/></span></article>
           </aside>
         </div>
