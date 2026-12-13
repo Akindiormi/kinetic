@@ -7,6 +7,8 @@ import { createStaffTaskAction, updateStaffTaskStatusAction, assignStaffTaskActi
 
 type TaskRow = {
   id: string;
+  location_id: string;
+  assigned_to: string | null;
   title: string;
   description: string | null;
   status: "new" | "in_progress" | "awaiting_someone" | "completed";
@@ -32,14 +34,18 @@ export default async function StaffTasksPage({ searchParams }: { searchParams: P
     supabase.from("locations").select("id,name").eq("is_active",true).order("name"),
     searchParams,
   ]);
-  const rows = (tasks ?? []) as unknown as TaskRow[];\n  const canAssign = hasAnyRole(roles, ["owner","management"]);\n  const staffByLocation = canAssign ? Object.fromEntries(await Promise.all([...new Set(rows.map(row=>row.location_id))].map(async locationId=>{const {data}=await supabase.rpc("list_location_staff",{p_location_id:locationId});return [locationId,(data??[]) as Array<{user_id:string;full_name:string;role:string}>]}))) : {};
+  const rows = (tasks ?? []) as unknown as TaskRow[];
+  const canAssign = hasAnyRole(roles, ["owner","management"]);
+  const staffByLocation = canAssign ? Object.fromEntries(await Promise.all([...new Set(rows.map(row=>row.location_id))].map(async locationId=>{const {data}=await supabase.rpc("list_location_staff",{p_location_id:locationId});return [locationId,(data??[]) as Array<{user_id:string;full_name:string;role:string}>]}))) : {};
   const canCreate = hasAnyRole(roles, ["owner","management"]);
   const notices:Record<string,string> = {
     created:"Task added to the staff board.",
     updated:"Task status updated.",
     invalid:"Check the task details and try again.",
     error:"We could not create that task. Check your location access.",
-    "update-error":"We could not update that task. Check your access to its location.",\n    assigned:"Task assignment and due date saved.",\n    "assign-error":"Could not assign the task. Check the selected staff member and due date.",
+    "update-error":"We could not update that task. Check your access to its location.",
+    assigned:"Task assignment and due date saved.",
+    "assign-error":"Could not assign the task. Check the selected staff member and due date.",
   };
   const grouped = states.map((state) => ({...state, tasks:rows.filter((task) => task.status === state.value)}));
   return <main className="min-h-screen bg-[#f3f2ef]">
