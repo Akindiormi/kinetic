@@ -346,3 +346,10 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Existing active booking status takes precedence over a waitlist row, so members see their actual booking state after a waitlist promotion creates a booking.
 - [ ] Waitlist offer acceptance and member notifications remain unimplemented; an offered place must not be described as accepted until that workflow exists.
 - [ ] Verify waitlist visibility, position updates and promoted booking status against the consolidated migrations and separate member accounts.
+
+
+### Member booking history — 2026-12-13
+- [x] Member bookings are separated into upcoming active reservations and past/cancelled records.
+- [x] Upcoming booking cards show human-readable approval/confirmation status, session date and start/end times, and retain the cancellation action only for future requested or confirmed bookings.
+- [x] Past records show completed attendance, cancellations and no-show states without presenting them as active reservations.
+- [ ] Verify status transitions and historical rendering against the consolidated booking migrations and real session data; booking history remains unverified against the live Supabase database.
