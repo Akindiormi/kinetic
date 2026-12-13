@@ -1,6 +1,6 @@
 # KINETIC payment architecture
 
-**Status: Stripe is the selected gateway. Merchant-account ownership and secure credential provisioning remain unresolved; no live Stripe integration is enabled.**
+**Status: Stripe is selected for a US-first launch. Each gym location connects its own Stripe account through Stripe Connect; direct charges are the recommended charge model. No live Stripe integration is enabled.**
 
 ## Current product boundary
 
@@ -32,18 +32,31 @@ Membership plans are a catalogue. Member enrolment requests are enquiries only. 
 
 The product scope includes Stripe subscriptions and one-time passes, receipts and failed-payment retries. The current catalogue supports day, week, month, year and one-time intervals, but no recurring billing is implemented yet. Subscription creation, renewal, cancellation, retries, grace periods, receipts and refunds must follow owner-configurable policies rather than hard-coded global rules. Do not store card data; use Stripe-hosted or Stripe-approved payment collection.
 
-## Decisions required before gateway integration
+## Confirmed launch decisions
 
-1. **Merchant account model:** Stripe is selected. Decide whether KINETIC collects centrally or each gym connects its own Stripe account (for example, a Connect model). This affects settlement, KYC, refunds, fees, webhooks and credential storage.
-2. **Initial market and currencies:** the initial project brief uses a US launch framing and USD examples. Confirm supported launch locations/currencies before enabling checkout; do not infer currency from browser locale.
-3. **Payment scope:** preserve the agreed scope of Stripe subscriptions and one-time passes, including receipts and failed-payment retries.
-4. **Activation policy:** define when a paid membership starts, how plan duration is calculated, whether staff approval is required, and what happens after refunds, chargebacks or failed renewals.
-5. **Offline payments:** decide whether cash/bank-transfer payments can be recorded by authorized staff, with evidence and audit history.
+1. **Market:** US-first launch. Membership checkout is USD-only for the initial launch. Store and validate currency from the plan/location configuration on the server; never infer it from browser locale. Keep the data model capable of adding more currencies and countries later.
+2. **Merchant model:** each gym location connects its own Stripe account through Stripe Connect. KINETIC does not pool or hold gym membership revenue.
+3. **Charge model:** use Stripe Connect direct charges as the default recommendation. Create payment intents and subscriptions in the connected gym account context. This keeps the gym as the merchant for its membership transactions. Confirm the final Connect account type, capabilities, fees and responsibility allocation in the Stripe dashboard before live activation.
+4. **Platform revenue:** KINETIC's SaaS subscription billing is a separate platform-level transaction. If approved later, an application fee on gym payments must be explicit, disclosed, configurable and tested; do not silently add one.
+5. **Payment scope:** Stripe subscriptions and one-time passes, receipts and failed-payment retries.
+6. **Activation policy:** before checkout, define when a paid membership starts, how plan duration is calculated, whether staff approval is required, and what happens after refunds, disputes or failed renewals. Policies remain gym-owner configurable.
+7. **Offline payments:** decide separately whether cash/bank-transfer payments can be recorded by authorized staff, with evidence and audit history.
+
+## Connect implementation boundaries
+
+- Store only the connected Stripe account ID and non-secret capability/onboarding status per gym location. Never store Stripe secret keys or card details in the database.
+- Create connected accounts and account-onboarding links from trusted server code. Return only the short-lived onboarding URL to the authorized gym owner.
+- Do not allow checkout until the connected account is verified as eligible for the required payment capabilities (`charges_enabled`) and the location is approved for USD checkout.
+- Create direct-charge PaymentIntents and subscriptions in the connected account context. Persist the connected account ID with every payment and webhook event so events can be reconciled to the correct gym.
+- Verify Stripe webhook signatures using the raw request body. Handle Connect account events and direct-charge objects in the connected-account context; never trust browser redirects.
+- For refunds, cancellations, disputes and subscription changes, make server-side calls in the originating connected account context and reconcile the resulting events idempotently.
+- Keep KINETIC's own SaaS billing separate from gym-member charges and from the gym's merchant settlement.
+- Do not assume Connect availability, capabilities, onboarding requirements or payout timing; validate these against the actual Stripe platform configuration and the gym's eligibility before onboarding.
 
 ## Recommended rollout gates
 
-- Confirm the Stripe merchant-account model and secure server-side secret provisioning; confirm sandbox credentials are available.
+- Confirm the Stripe Connect platform configuration, account type, capabilities, direct-charge behavior, platform country, fee/liability settings and secure server-side secret provisioning; confirm sandbox credentials are available.
 - Apply migrations to a disposable Supabase project and test duplicate webhooks, invalid signatures, wrong amount/currency, retries, delayed events and out-of-order events.
 - Verify RLS with member, reception, management, owner and anonymous sessions.
-- Test payment success, failure, cancellation, refund and membership lifecycle end to end in sandbox.
+- Test account onboarding/restrictions, payment success, failure, cancellation, refund, dispute, subscription lifecycle and membership activation end to end in sandbox, including multiple connected gyms.
 - Only then enable payment UI for a pilot location. Production activation requires a separate approval.
