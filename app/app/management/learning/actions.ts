@@ -361,3 +361,30 @@ export async function archiveKlingVideoToLibraryAction(formData: FormData) {
   revalidatePath("/app/learn");
   redirect("/app/management/learning?result=archived-to-library");
 }
+
+
+export async function reviewAndPublishFitnessTutorialAction(formData: FormData) {
+  const tutorialId = String(formData.get("tutorial_id") ?? "");
+  const instructions = String(formData.get("instructions") ?? "").trim();
+  const mistakes = String(formData.get("common_mistakes") ?? "").trim();
+  const safety = String(formData.get("safety_notes") ?? "").trim();
+  const rightsConfirmed = formData.get("rights_confirmed") === "on";
+  if (!uuidPattern.test(tutorialId) || instructions.length < 10 || instructions.length > 5000 ||
+      mistakes.length > 2000 || safety.length < 5 || safety.length > 2000 || !rightsConfirmed) {
+    redirect("/app/management/learning?result=review-invalid");
+  }
+  const { user, roles } = await getCurrentUserRoles();
+  if (!user) redirect("/login");
+  if (!hasAnyRole(roles, ["owner","management"])) redirect("/app/staff");
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+  const { data, error } = await supabase.from("fitness_tutorials").update({
+    instructions, common_mistakes: mistakes || null, safety_notes: safety,
+    rights_confirmed: true, reviewed_by: user.id, reviewed_at: now,
+    status: "published", updated_at: now,
+  }).eq("id", tutorialId).eq("status", "draft").select("id").maybeSingle();
+  if (error || !data) redirect("/app/management/learning?result=publish-error");
+  revalidatePath("/app/management/learning");
+  revalidatePath("/app/learn");
+  redirect("/app/management/learning?result=published");
+}
