@@ -1,0 +1,91 @@
+-- Coach-reviewed workout library and member assignments, including away-from-gym plans.
+create table if not exists public.workout_plans (
+  id uuid primary key default gen_random_uuid(),
+  location_id uuid not null references public.locations(id) on delete cascade,
+  title text not null check (length(trim(title)) between 3 and 140),
+  description text,
+  activity_type text not null default 'general',
+  difficulty text not null default 'beginner' check (difficulty in ('beginner','intermediate','advanced','all_levels')),
+  duration_minutes integer not null default 30 check (duration_minutes between 5 and 240),
+  away_friendly boolean not null default false,
+  equipment_needed jsonb not null default '[]'::jsonb,
+  safety_notes text not null,
+  is_published boolean not null default false,
+  reviewed_by uuid references public.profiles(id) on delete set null,
+  reviewed_at timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (not is_published or (reviewed_by is not null and reviewed_at is not null))
+);
+
+create table if not exists public.workout_exercises (
+  id uuid primary key default gen_random_uuid(),
+  workout_plan_id uuid not null references public.workout_plans(id) on delete cascade,
+  name text not null check (length(trim(name)) between 2 and 120),
+  instructions text,
+  sets integer check (sets is null or sets between 1 and 30),
+  reps text,
+  duration_seconds integer check (duration_seconds is null or duration_seconds between 1 and 7200),
+  rest_seconds integer check (rest_seconds is null or rest_seconds between 0 and 3600),
+  sort_order integer not null default 0
+);
+
+create table if not exists public.member_workout_assignments (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid not null references public.profiles(id) on delete cascade,
+  workout_plan_id uuid not null references public.workout_plans(id) on delete cascade,
+  assigned_by uuid references public.profiles(id) on delete set null,
+  starts_on date not null default current_date,
+  status text not null default 'active' check (status in ('active','completed','paused')),
+  member_notes text,
+  created_at timestamptz not null default now(),
+  unique(member_id, workout_plan_id, starts_on)
+);
+
+alter table public.workout_plans enable row level security;
+alter table public.workout_exercises enable row level security;
+alter table public.member_workout_assignments enable row level security;
+
+create policy "workout_plans_published_read" on public.workout_plans
+for select to authenticated using (
+  is_published
+  or public.has_location_role(location_id, array['owner','management','trainer'])
+);
+
+create policy "workout_plans_coach_insert" on public.workout_plans
+for insert to authenticated with check (
+  public.has_location_role(location_id, array['owner','management','trainer'])
+  and created_by = auth.uid()
+  and is_published = false
+);
+
+create policy "workout_plans_coach_update" on public.workout_plans
+for update to authenticated
+using (public.has_location_role(location_id, array['owner','management','trainer']))
+with check (public.has_location_role(location_id, array['owner','management','trainer']));
+
+create policy "workout_exercises_read" on public.workout_exercises
+for select to authenticated using (
+  exists(select 1 from public.workout_plans wp where wp.id=workout_plan_id)
+);
+
+create policy "workout_exercises_coach_manage" on public.workout_exercises
+for all to authenticated
+using (exists(select 1 from public.workout_plans wp where wp.id=workout_plan_id and public.has_location_role(wp.location_id,array['owner','management','trainer'])))
+with check (exists(select 1 from public.workout_plans wp where wp.id=workout_plan_id and public.has_location_role(wp.location_id,array['owner','management','trainer'])));
+
+create policy "member_workouts_self_read" on public.member_workout_assignments
+for select to authenticated using (member_id=auth.uid() or assigned_by=auth.uid()
+  or exists(select 1 from public.workout_plans wp where wp.id=workout_plan_id and public.has_location_role(wp.location_id,array['owner','management','trainer'])));
+
+create policy "member_workouts_coach_assign" on public.member_workout_assignments
+for insert to authenticated with check (
+  assigned_by=auth.uid()
+  and exists(select 1 from public.workout_plans wp where wp.id=workout_plan_id and wp.is_published
+    and public.has_location_role(wp.location_id,array['owner','management','trainer']))
+);
+
+create policy "member_workouts_member_update" on public.member_workout_assignments
+for update to authenticated using (member_id=auth.uid())
+with check (member_id=auth.uid());
