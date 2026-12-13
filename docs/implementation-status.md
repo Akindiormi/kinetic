@@ -384,3 +384,12 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Published library cards show exercise count, equipment guidance and safety notes to support member choice.
 - [ ] Verify nested Supabase relation shapes, assignment visibility and workout exercise ordering against the consolidated migrations and separate member accounts; these workflows remain unverified against live database data.
 - [ ] Workout completion tracking, progress history and member workout feedback are not implemented; the UI does not claim a session is completed.
+
+
+### Trainer conversation clarity — 2026-12-13
+- [x] Member message history now translates workflow statuses into clear labels and explains what each state means.
+- [x] Member replies show the date the gym team responded when a response timestamp exists.
+- [x] Staff inbox now shows counts for new, in-progress and answered conversations and clearer received timestamps.
+- [x] Server action rejects malformed question IDs and prevents a conversation from being marked answered without a non-empty reply.
+- [ ] Verify question creation, staff response permissions and member-only visibility with separate accounts after the trainer-question migration is applied.
+- [ ] Response notifications remain unavailable until email/SMS provider delivery and consent-aware dispatch are implemented.
