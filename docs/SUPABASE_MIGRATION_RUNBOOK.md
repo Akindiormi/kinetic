@@ -86,6 +86,9 @@ The sequence above preserves the explicit dependency pairs: booking 001 → 002 
 - Membership catalogue prices do not create subscriptions or charge cards.
 - Notification preferences and SMS consent are stored, but no email/SMS provider sends messages yet.
 - Waitlist offers default to 12 hours (owner configuration may set 1–72 hours). Offers are refreshed when members or staff load booking/class pages; no scheduled database job is configured yet, so expiry processing is demand-driven rather than guaranteed at the exact deadline.
+- Waitlist offers create an in-app notification. Email and SMS delivery are not connected.
 - Public leads require manual follow-up; no CRM or auto-response is connected. Product enquiries are classified separately but still require staff follow-up.
-- Waitlist acceptance creates the actual booking; declining or expiring an offer advances the queue when the next booking/class/staff page refreshes offers.\n- Pro Shop products are catalogue listings only. Inventory, stock reservations, orders, checkout, payment, pickup, delivery and fulfilment are not implemented.
+- Waitlist acceptance creates the actual booking; declining or expiring an offer advances the queue when the next booking/class/staff page refreshes offers.
+- The notification inbox is in-app only; do not describe its records as email, SMS or push messages.
+- Pro Shop products are catalogue listings only. Inventory, stock reservations, orders, checkout, payment, pickup, delivery and fulfilment are not implemented.
 - Do not treat code-level CI success as proof that Supabase migrations or live RLS behavior have been verified.
