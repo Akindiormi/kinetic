@@ -60,7 +60,7 @@ grant execute on function public.record_staff_checkin(uuid, text, text) to authe
 create index if not exists check_ins_member_time_idx
 on public.check_ins(user_id, checked_in_at desc);
 
--- Front-desk staff can review attendance at locations where they are assigned.
+-- Force attendance writes through the policy-checked security-definer RPC.\ndrop policy if exists "check_ins_staff_insert" on public.check_ins;\n\n-- Front-desk staff can review attendance at locations where they are assigned.
 drop policy if exists "check_ins_self_or_staff_read" on public.check_ins;
 create policy "check_ins_self_or_staff_read" on public.check_ins
 for select using (
