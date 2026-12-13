@@ -1,0 +1,90 @@
+# KINETIC Supabase migration runbook
+
+**Status: review draft — do not run against production yet.**
+
+This runbook records the migration files currently in `supabase/migrations` and their known ordering constraints. It is not proof that any migration has been applied to the connected Supabase project. The first three core migrations were previously believed to be applied; the owner-location bootstrap status is uncertain. Confirm the remote migration history and actual schema before applying anything.
+
+## Safety rules
+
+1. Do not paste service-role keys into source control, chat, or client-side environment variables.
+2. Back up the target database and confirm a restore path before any production migration.
+3. Inspect the Supabase migration history and schema before marking any migration as applied or attempting to replay it.
+4. Never mark a migration as applied merely because the UI code exists. Compare the remote schema, functions, constraints, grants and RLS policies with the exact SQL file.
+5. Test the complete sequence on a disposable Supabase project first. Use separate owner, management, reception, trainer, staff, member and anonymous sessions for access checks.
+6. Do not apply only the newest migration to a database that is missing its prerequisites.
+7. Stop on any SQL error, unexpected schema drift or unexpected policy/function definition. Do not continue with later migrations until the cause is understood.
+
+## Migration sequence
+
+Apply in this order on a clean database. If a migration is already present in the target history, verify that its effects match the repository version before skipping it.
+
+| Order | Migration | Purpose / dependency |
+|---:|---|---|
+| 1 | `202611270001_initial_core.sql` | Core locations, profiles, roles, memberships, payments, attendance, classes, bookings, tasks, settings and base RLS helpers. |
+| 2 | `202611270002_auth_profile_bootstrap.sql` | Auth-user profile/role bootstrap; depends on core tables. |
+| 3 | `202611270003_owner_role_management.sql` | Owner role assignment function; depends on roles and audit log. |
+| 4 | `202612010001_owner_location_bootstrap.sql` | Owner location creation and owner-location assignment; depends on core roles and audit log. Confirm whether already applied. |
+| 5 | `202612120001_safe_class_booking.sql` | Secure class booking and waitlist RPC; base for subsequent booking changes. |
+| 6 | `202612120002_class_booking_cancellation.sql` | Booking cancellation RPC; follows safe booking. |
+| 7 | `202612120003_waitlist_and_staff_booking_controls.sql` | Waitlist promotion and staff booking decisions; follows booking and cancellation. |
+| 8 | `202612130001_trainer_session_assignment.sql` | Trainer lookup and session assignment; also updates the booking decision function from the previous booking migration. |
+| 9 | `202612130002_trainer_assigned_schedule.sql` | Trainer-specific session visibility; follows trainer assignment. |
+| 10 | `202612130003_owner_configured_checkin.sql` | Staff check-in RPC and check-in policy updates. |
+| 11 | `202612130004_workout_library.sql` | Workout plans, exercises and member assignments. |
+| 12 | `202612130005_trainer_questions.sql` | Member-to-trainer question workflow. |
+| 13 | `202612130006_membership_plan_management.sql` | Membership plan management policies and index. |
+| 14 | `202612130007_membership_enquiry_requests.sql` | Membership enquiry table and policies; prerequisite for 010 and 011. |
+| 15 | `202612130008_public_gym_profiles.sql` | Public read policy for explicitly published gym profiles. |
+| 16 | `202612130009_public_testimonials.sql` | Public testimonials table and policies; prerequisite for 012. |
+| 17 | `202612130010_secure_membership_request_updates.sql` | Replaces direct membership-request updates with a scoped RPC; follows 007. |
+| 18 | `202612130011_private_membership_request_notes.sql` | Migrates staff notes into a staff-only table and drops the old note column; **must follow 010**. |
+| 19 | `202612130012_testimonial_permission_confirmation.sql` | Adds publication permission evidence and constraints; **must follow 009**. |
+| 20 | `202612130013_staff_task_assignment.sql` | Staff directory and task-assignment RPCs; depends on staff tasks, roles and audit log. |
+| 21 | `202612130014_owner_team_management.sql` | Owner team lookup and role-management RPCs; depends on role assignments and audit log. |
+| 22 | `202612130015_member_notification_preferences.sql` | Member notification preferences and consent evidence. This stores preferences only; it does not send messages. |
+| 23 | `202612130016_public_lead_capture.sql` | Public free-trial/general enquiry capture; depends on locations, published public profiles and location-role helper. |
+| 24 | `202612130017_pro_shop_catalogue.sql` | Location-scoped Pro Shop catalogue; depends on locations, profiles and location-role helper. |
+
+The sequence above preserves the explicit dependency pairs: booking 001 → 002 → 003; trainer assignment 001 → trainer schedule 002; membership requests 007 → secure updates 010 → private notes 011; testimonials 009 → permission confirmation 012. The remaining timestamp order is retained to keep the rollout predictable.
+
+## Preflight on the target project
+
+- [ ] Confirm the project reference and that the target is the intended development/staging database.
+- [ ] Take a database backup and confirm how it will be restored.
+- [ ] Run `supabase migration list` after linking the intended project; save the output with the release record.
+- [ ] Inspect the actual schema for the core tables, helper functions, grants and RLS policies from migrations 001–004.
+- [ ] Reconcile any manually applied SQL with the migration history before using `supabase db push`.
+- [ ] Review all pending SQL diffs. Do not use `migration repair` unless the remote schema has been compared and the reason is documented.
+- [ ] Confirm the project is on a supported PostgreSQL version and required extensions are available.
+
+## Disposable-project rehearsal
+
+1. Create a disposable Supabase project with no KINETIC application data.
+2. Link the CLI to that project using its project reference; keep credentials local.
+3. Apply the complete sequence using the Supabase CLI only after reviewing the pending migration list.
+4. Check that every migration completes without errors.
+5. Inspect all created/changed tables, indexes, constraints, functions, grants and RLS policies.
+6. Test anonymous access: published public profiles, testimonials, public leads insert, published shop products; no access to private lead rows, drafts or internal notes.
+7. Test member access: own profile, preferences, bookings, membership requests, notification preferences and workout assignments only.
+8. Test trainer/reception/staff/management/owner boundaries, including a user assigned to multiple locations. Attempt cross-location reads and writes and confirm they are denied.
+9. Test the security-definer RPCs with valid and invalid IDs, roles and status values.
+10. Save SQL output, test evidence and the exact migration commit SHA before preparing a production rollout.
+
+## Production rollout gate
+
+- [ ] Disposable-project rehearsal completed successfully.
+- [ ] Security/RLS tests completed with separate accounts.
+- [ ] Backup and restore path confirmed.
+- [ ] Remote migration history reconciled; no migration is blindly replayed.
+- [ ] Owner approves the rollout window and any expected downtime.
+- [ ] Apply only the reviewed pending migrations, then run smoke tests for auth, booking, check-in, membership enquiries, public leads, reviews and Pro Shop.
+- [ ] Record the applied migration versions and CI commit SHA.
+
+## Known product boundaries
+
+- Membership catalogue prices do not create subscriptions or charge cards.
+- Notification preferences and SMS consent are stored, but no email/SMS provider sends messages yet.
+- Waitlist promotion is not a time-limited accept/decline offer.
+- Public leads require manual follow-up; no CRM or auto-response is connected.
+- Pro Shop products are catalogue listings only. Inventory, stock reservations, orders, checkout, payment, pickup, delivery and fulfilment are not implemented.
+- Do not treat code-level CI success as proof that Supabase migrations or live RLS behavior have been verified.
