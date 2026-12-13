@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PublicHeader, PublicFooter, PageHero } from "@/components/public-site";
 import { createClient } from "@/lib/supabase/server";
 
+export const metadata = { title: "Pro Shop", description: "Explore products listed by participating KINETIC gym locations in the KINETIC Pro Shop." };
+
 export default async function ProShopPage() {
   const supabase = await createClient();
   const { data: products } = await supabase.from("shop_products")
