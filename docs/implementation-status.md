@@ -412,3 +412,13 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [ ] Apply `202612130016_public_lead_capture.sql` during the consolidated migration rollout; do not apply it separately from the reviewed migration sequence.
 - [ ] Verify anonymous submission, published/unpublished profile gating, multi-location staff visibility, status updates and spam controls against Supabase with separate accounts.
 - [ ] No email/SMS auto-response or CRM sync is implemented. Staff must follow up manually; delivery integration requires the separate consent-aware messaging work.
+
+
+### Public reviews page — 2026-12-13
+
+- [x] Added a dedicated public Reviews page at `/reviews` using only testimonials marked for publication.
+- [x] Added an active-location filter and location attribution for each published story.
+- [x] Empty states explain that no testimonials are published rather than inventing reviews or ratings.
+- [x] Added Reviews to the public navigation/footer and linked the homepage testimonial section to the full page.
+- [ ] Apply testimonial migrations 009 and 012 in dependency order during the consolidated migration rollout; the Reviews page is code-complete but live database behavior is not yet verified.
+- [ ] Test published/unpublished visibility and location filtering with anonymous access after migrations are applied.
