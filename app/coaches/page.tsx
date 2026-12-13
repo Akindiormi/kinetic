@@ -1,5 +1,7 @@
 import { PublicHeader,PublicFooter,PageHero } from "@/components/public-site";
 import { createClient } from "@/lib/supabase/server";
+export const metadata = { title: "Our Coaches", description: "Meet KINETIC coaches and explore the training support available at participating gym locations." };
+
 export default async function CoachesPage(){
  const supabase=await createClient();
  const {data:coaches}=await supabase.from("coach_profiles").select("user_id,bio,specialties,qualifications,profiles(full_name)").eq("is_public",true);
