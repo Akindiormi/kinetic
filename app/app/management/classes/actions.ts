@@ -55,3 +55,19 @@ export async function createSessionAction(formData: FormData) {
   revalidatePath("/app/classes");
   redirect("/app/management/classes?result=session-created");
 }
+
+
+export async function assignSessionCoachAction(formData: FormData) {
+  const sessionId = String(formData.get("session_id") ?? "");
+  const coachId = String(formData.get("coach_id") ?? "").trim();
+  if (!sessionId) redirect("/app/management/classes?result=coach-error");
+  const supabase = await requireManager();
+  const { error } = await supabase.rpc("assign_session_coach", {
+    p_session_id: sessionId,
+    p_coach_id: coachId || null,
+  });
+  if (error) redirect("/app/management/classes?result=coach-error");
+  revalidatePath("/app/management/classes");
+  revalidatePath("/app/staff");
+  redirect("/app/management/classes?result=coach-assigned");
+}
