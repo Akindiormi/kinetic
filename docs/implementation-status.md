@@ -218,3 +218,11 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Added a migration that preserves existing notes before dropping the member-visible column.
 - [x] Updated the staff workspace to read notes through the staff-scoped relationship.
 - [ ] Apply `202612130011_private_membership_request_notes.sql` after migration 010 and verify members cannot read internal notes through direct API queries.
+
+
+## Testimonial publication permission — 2026-12-13
+
+- [x] Added a required owner confirmation before publishing a testimonial.
+- [x] Store who confirmed publication permission and when.
+- [x] Database constraint prevents published testimonials without recorded confirmation.
+- [ ] Apply `202612130012_testimonial_permission_confirmation.sql` after migration 011.
