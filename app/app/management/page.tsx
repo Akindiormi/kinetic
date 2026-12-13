@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
 import { createLocationAction } from "./actions";
 import {
-  ArrowLeft, ArrowUpRight, Settings2, ShieldCheck, ChartNoAxesCombined,
+  ArrowLeft, ArrowUpRight, Settings2, ShieldCheck, ChartNoAxesCombined, UserCheck,
   MapPin, Plus, Users, CalendarDays, CreditCard, ClipboardList, Activity,
 } from "lucide-react";
 
@@ -95,7 +95,7 @@ export default async function ManagementHomePage({
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             <article className="rounded-[24px] bg-white p-6"><ChartNoAxesCombined className="text-[#ee7640]"/><h3 className="mt-5 font-bold">Business performance</h3><p className="mt-2 text-sm leading-6 text-black/50">Use the live overview above to inspect the records currently in your system.</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-black/35">BASIC METRICS <ArrowUpRight size={14}/></span></article>
             <article className="rounded-[24px] bg-white p-6"><CalendarDays className="text-[#ee7640]"/><h3 className="mt-5 font-bold">Classes and sessions</h3><p className="mt-2 text-sm leading-6 text-black/50">Create class types, set capacity and publish upcoming sessions for members.</p><Link href="/app/management/classes" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">OPEN SCHEDULER <ArrowUpRight size={14}/></Link></article>
-            <article className="rounded-[24px] bg-white p-6"><ShieldCheck className="text-[#ee7640]"/><h3 className="mt-5 font-bold">Team and permissions</h3><p className="mt-2 text-sm leading-6 text-black/50">Staff roles are stored separately. Role assignment controls still need to be completed and reviewed.</p><span className="mt-5 inline-block text-xs font-bold text-black/35">IN DEVELOPMENT</span></article>
+            <Link href="/app/management/check-in" className="rounded-[24px] bg-white p-6"><UserCheck className="text-[#ee7640]"/><h3 className="mt-5 font-bold">Check-in and attendance</h3><p className="mt-2 text-sm leading-6 text-black/50">Choose the front-desk attendance methods available at each location.</p><span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-[#ee7640]">CONFIGURE CHECK-IN <ArrowUpRight size={14}/></span></Link><article className="rounded-[24px] bg-white p-6"><ShieldCheck className="text-[#ee7640]"/><h3 className="mt-5 font-bold">Team and permissions</h3><p className="mt-2 text-sm leading-6 text-black/50">Staff roles are stored separately. Role assignment controls still need to be completed and reviewed.</p><span className="mt-5 inline-block text-xs font-bold text-black/35">IN DEVELOPMENT</span></article>
             <article className="rounded-[24px] bg-white p-6"><Settings2 className="text-[#ee7640]"/><h3 className="mt-5 font-bold">Gym policies and settings</h3><p className="mt-2 text-sm leading-6 text-black/50">Policy settings are designed to be owner-configurable; the full settings interface is still to come.</p><span className="mt-5 inline-block text-xs font-bold text-black/35">IN DEVELOPMENT</span></article>
           </div>
         </section>
