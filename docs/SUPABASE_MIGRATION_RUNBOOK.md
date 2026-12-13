@@ -47,7 +47,7 @@ Apply in this order on a clean database. If a migration is already present in th
 | 25 | `202612130018_product_enquiry_type.sql` | Extends public lead request types for Pro Shop product enquiries; follows migration 016. |
 | 26 | `202612130019_time_limited_waitlist_offers.sql` | Adds explicit 12-hour waitlist offers, member accept/decline RPCs, expiry handling and safe promotion; replaces the earlier automatic booking promotion in migration 003. |
 | 27 | `202612130020_member_notification_inbox.sql` | Adds a private in-app notification inbox and records notifications when waitlist offers are created. External email/SMS delivery is not included. |
-| 28 | `202612130021_payment_processing_foundation.sql` | Adds payment idempotency metadata and a server-only webhook event ledger. Does not connect a gateway or activate memberships. |
+| 28 | `202612130021_payment_processing_foundation.sql` | Adds payment idempotency metadata and a server-only webhook event ledger. Stripe is the selected gateway, but this migration does not connect it or activate memberships. |
 
 The sequence above preserves the explicit dependency pairs: booking 001 → 002 → 003; trainer assignment 001 → trainer schedule 002; membership requests 007 → secure updates 010 → private notes 011; testimonials 009 → permission confirmation 012. The remaining timestamp order is retained to keep the rollout predictable.
 
@@ -93,6 +93,6 @@ The sequence above preserves the explicit dependency pairs: booking 001 → 002 
 - Public leads require manual follow-up; no CRM or auto-response is connected. Product enquiries are classified separately but still require staff follow-up.
 - Waitlist acceptance creates the actual booking; declining or expiring an offer advances the queue when the next booking/class/staff page refreshes offers.
 - The notification inbox is in-app only; do not describe its records as email, SMS or push messages.
-- Payment migration 021 is a provider-neutral foundation only. Do not enable checkout or mark memberships active until a gateway, merchant account model, sandbox tests and activation/refund policies are approved.
+- Payment migration 021 is a Stripe-ready security foundation only. Do not enable checkout or mark memberships active until the Stripe merchant-account model, secret provisioning, sandbox tests and owner-configurable activation/refund policies are approved.
 - Pro Shop products are catalogue listings only. Inventory, stock reservations, orders, checkout, payment, pickup, delivery and fulfilment are not implemented.
 - Do not treat code-level CI success as proof that Supabase migrations or live RLS behavior have been verified.
