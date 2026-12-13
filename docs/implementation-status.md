@@ -332,3 +332,10 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Validation and save failures return to the onboarding form with visible feedback; successful saves continue to the member dashboard.
 - [ ] Gym/location selection is intentionally not enabled yet. New accounts receive a global baseline member role; the product owner must decide whether a member chooses a location, receives an invitation, or becomes associated through an approved membership/enrolment flow. Do not allow arbitrary self-assignment to a gym before that access rule is agreed.
 - [ ] Test first signup, email confirmation, role bootstrap, onboarding save, invalid submission and returning-member routing with separate Supabase accounts after the migration set is applied.
+
+
+### Public schedule discovery — 2026-12-13
+- [x] Public schedule now filters upcoming active sessions by active gym location and active class type.
+- [x] Filter values are checked against active records before being applied to the query.
+- [x] Schedule times continue to display in the visitor's browser timezone with timezone abbreviation.
+- [ ] Public schedule still needs date-range filters, pagination beyond the current 60-session window, mobile QA and end-to-end tests.
