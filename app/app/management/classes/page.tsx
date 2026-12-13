@@ -27,11 +27,17 @@ export default async function ClassManagementPage({
     supabase.from("classes").select("id,title,description,capacity,locations(name)").order("title"),
     supabase.from("class_sessions").select("id,class_id,starts_at,ends_at,status,capacity_override,coach_id,classes(title,location_id,locations(name))").gte("starts_at", new Date().toISOString()).order("starts_at").limit(30),
   ]);
-  const classes = (classRows ?? []) as unknown as ClassRow[];\n  const sessionRows = (sessions ?? []) as Array<{id:string;class_id:string;starts_at:string;ends_at:string;status:string;capacity_override:number|null;coach_id:string|null;classes:{title:string;location_id:string|null;locations:{name:string}|null}|null}>;\n  const locationIds = [...new Set(sessionRows.map((s) => s.classes?.location_id).filter((id): id is string => Boolean(id)))];\n  const trainerResults = await Promise.all(locationIds.map(async (locationId) => ({ locationId, result: await supabase.rpc("list_location_trainers", { p_location_id: locationId }) })));\n  const trainersByLocation = Object.fromEntries(trainerResults.map(({locationId,result}) => [locationId, (result.data ?? []) as Array<{user_id:string;full_name:string}>]));
+  const classes = (classRows ?? []) as unknown as ClassRow[];
+  const sessionRows = (sessions ?? []) as Array<{id:string;class_id:string;starts_at:string;ends_at:string;status:string;capacity_override:number|null;coach_id:string|null;classes:{title:string;location_id:string|null;locations:{name:string}|null}|null}>;
+  const locationIds = [...new Set(sessionRows.map((s) => s.classes?.location_id).filter((id): id is string => Boolean(id)))];
+  const trainerResults = await Promise.all(locationIds.map(async (locationId) => ({ locationId, result: await supabase.rpc("list_location_trainers", { p_location_id: locationId }) })));
+  const trainersByLocation = Object.fromEntries(trainerResults.map(({locationId,result}) => [locationId, (result.data ?? []) as Array<{user_id:string;full_name:string}>]));
   const params = await searchParams;
   const resultMessages: Record<string, string> = {
     "class-created": "Class type created.",
-    "session-created": "Session scheduled.",\n    "coach-assigned": "Trainer assignment updated.",\n    "coach-error": "Trainer could not be assigned. Confirm the user has a trainer role at this location and apply the trainer-assignment migration.",
+    "session-created": "Session scheduled.",
+    "coach-assigned": "Trainer assignment updated.",
+    "coach-error": "Trainer could not be assigned. Confirm the user has a trainer role at this location and apply the trainer-assignment migration.",
     invalid: "Check the details. Sessions must end after they start and be scheduled in the future.",
     error: "The class could not be created. Check your location access.",
     "session-error": "The session could not be scheduled. Check the selected class and your access.",
