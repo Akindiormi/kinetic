@@ -46,3 +46,21 @@ export async function updateStaffTaskStatusAction(formData: FormData) {
   revalidatePath("/app/staff/tasks");
   redirect("/app/staff/tasks?result=updated");
 }
+
+export async function assignStaffTaskAction(formData: FormData) {
+  const taskId=String(formData.get("task_id")??"");
+  const assignee=String(formData.get("assigned_to")??"").trim();
+  const dueValue=String(formData.get("due_at")??"").trim();
+  const dueAt=dueValue?new Date(dueValue):null;
+  if(!taskId||(dueValue&&(!dueAt||Number.isNaN(dueAt.getTime())))) redirect("/app/staff/tasks?result=invalid");
+  const {user,roles}=await getCurrentUserRoles();
+  if(!user) redirect("/login");
+  if(!hasAnyRole(roles,["owner","management"])) redirect("/app");
+  const supabase=await createClient();
+  const {error}=await supabase.rpc("assign_staff_task",{
+    p_task_id:taskId,p_assignee_id:assignee||null,p_due_at:dueAt?.toISOString()??null,
+  });
+  if(error) redirect("/app/staff/tasks?result=assign-error");
+  revalidatePath("/app/staff/tasks");
+  redirect("/app/staff/tasks?result=assigned");
+}
