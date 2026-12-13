@@ -100,3 +100,10 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Apply `202612130003_owner_configured_checkin.sql` after the trainer schedule migration.
 - [ ] Verify member lookup, role boundaries, disabled policies and attendance visibility against Supabase.
 - [ ] QR and member-entered codes are intentionally not offered until a secure token/code verification flow is implemented.
+
+
+## Member attendance history — 2026-12-13
+
+- [x] Members can view their own recorded attendance history, newest first, with location-local timestamps.
+- [x] Member attendance page is linked from the member dashboard.
+- [ ] Confirm attendance history query and location timezone rendering against the live Supabase schema.
