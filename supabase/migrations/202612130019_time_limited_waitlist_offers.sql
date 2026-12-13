@@ -15,6 +15,26 @@ alter table public.waitlist_entries
 create index if not exists waitlist_session_status_position_idx
   on public.waitlist_entries(session_id, status, position, created_at);
 
+-- Reconcile entries created by the previous automatic-promotion implementation.
+-- Those already holding an active booking are accepted; orphaned offers return to the queue.
+update public.waitlist_entries w
+set status = 'accepted'
+where w.status = 'offered'
+  and exists (
+    select 1 from public.bookings b
+    where b.session_id = w.session_id and b.user_id = w.user_id
+      and b.status in ('requested','confirmed','attended')
+  );
+
+update public.waitlist_entries w
+set status = 'waiting', offered_at = null, offer_expires_at = null
+where w.status = 'offered'
+  and not exists (
+    select 1 from public.bookings b
+    where b.session_id = w.session_id and b.user_id = w.user_id
+      and b.status in ('requested','confirmed','attended')
+  );
+
 create or replace function public.offer_next_waitlist_member(p_session_id uuid)
 returns uuid
 language plpgsql
