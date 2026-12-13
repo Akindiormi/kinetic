@@ -10,7 +10,7 @@ export async function createMembershipPlanAction(formData:FormData) {
   const name=String(formData.get("name")??"").trim();
   const description=String(formData.get("description")??"").trim();
   const priceInput=String(formData.get("price")??"").trim();
-  const priceMatch=/^(\\d{1,8})(?:\\.(\\d{1,2}))?$/.exec(priceInput);
+  const priceMatch=/^(\d{1,8})(?:\.(\d{1,2}))?$/.exec(priceInput);
   const price=priceMatch?Number(priceMatch[1])*100+Number((priceMatch[2]??"").padEnd(2,"0")):NaN;
   const currency=String(formData.get("currency")??"USD").toUpperCase();
   const interval=String(formData.get("billing_interval")??"month");
