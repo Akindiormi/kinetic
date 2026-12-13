@@ -272,3 +272,55 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Member dashboard links to notification settings.
 - [ ] No email or SMS messages are sent yet. Provider integration, verified sender/domain, message templates, delivery logs, opt-out webhook/STOP handling, and jurisdiction-specific legal review remain required.
 - [ ] Apply migration `202612130015_member_notification_preferences.sql` only during the consolidated database migration review.
+
+
+---
+
+## Current implementation snapshot — 2026-12-13 (supersedes earlier unchecked summaries above)
+
+This dated snapshot is the current working record. Earlier sections contain historical rollout notes and may describe features as unfinished that are now present in code. A checked item below means code has been committed; it does **not** mean its new migration has been applied to Supabase or that the workflow has been verified against live database data.
+
+### Member experience
+- [x] Member profile editor for name, phone, goals, preferred activities, experience, available days/time and equipment.
+- [x] Guided first-time member onboarding page at `/app/onboarding`.
+- [x] Members with a member role and no saved preference record are routed to onboarding from the member dashboard.
+- [x] Existing members with saved preferences continue to the dashboard; staff and owner role routing takes precedence.
+- [x] Notification preference page at `/app/preferences/notifications`, linked from the member dashboard.
+- [x] Email/SMS channel preferences; SMS off by default, phone required, opt-in/withdrawal consent evidence recorded; preference reverts if consent evidence cannot be written.
+- [ ] Registration still relies on Supabase Auth confirmation and existing member-role bootstrap; test new signup, confirmation, first login and role assignment end-to-end.
+- [ ] Onboarding completion is inferred from the member_preferences row; there is no separate progress/skip/completion state yet.
+
+### Owner, management and staff
+- [x] Owner/management operational reports for member role assignments, attendance, upcoming sessions, pending bookings, membership enquiries and staff tasks.
+- [x] Owner team workspace to find registered users by email, assign supported location roles and remove non-owner location roles.
+- [x] Staff task assignment and due dates, validated against location staff roles.
+- [x] Owner membership plan catalogue supports decimal prices (for example 49.99) and stores amounts in minor units.
+- [x] Membership enquiry workflow with staff-only internal notes.
+- [x] Owner-managed public gym profile and permission-confirmed testimonials.
+- [ ] Reports need stronger location-level filtering, export and reconciliation against agreed owner KPIs.
+
+### Communication boundary
+- [x] Member preferences and SMS consent evidence are stored.
+- [ ] No email/SMS delivery provider is integrated. Do not describe notifications as operational until sender/domain verification, templates, provider webhooks, delivery logs, retries, STOP/HELP processing and consent/legal checks are complete.
+- [ ] Ask Trainer and membership enquiries do not yet trigger notifications.
+
+### Database rollout status
+- New feature migrations are tracked in `supabase/migrations`; they have not been applied individually because the plan is to consolidate and review them as a sequence.
+- Latest notification preference migration: `202612130015_member_notification_preferences.sql`.
+- Preserve dependency order when consolidating: class booking 001 → cancellation 002 → waitlist/staff controls 003; trainer assignment 001 → trainer schedule 002; membership enquiry 007 → secure updates 010 → private notes 011; testimonials 009 → publication permission 012; staff task assignment 013; owner team management 014; notification preferences 015. Also review the location bootstrap migration and confirm which earlier migrations are already present in the target database before applying anything.
+- [ ] Produce one reviewed migration runbook and verify clean application on a disposable Supabase project before development/production rollout.
+
+### Latest CI evidence
+- [x] Membership decimal-price changes passed GitHub Actions CI (latest relevant run 49154225112).
+- [x] Member notification preference, consent handling, dashboard link and documentation changes passed GitHub Actions CI (latest relevant run 49154818871).
+- [ ] Guided onboarding changes are newly committed and their CI run must complete successfully before being marked passed.
+
+### Launch blockers still open
+- Stripe checkout/subscriptions, webhook signature verification, refunds and payment lifecycle.
+- Email/SMS delivery and member notification dispatch.
+- Waitlist offer acceptance and notifications.
+- Public Pro Shop, free-trial/contact lead capture, full reviews/testimonials presentation, filters and SEO.
+- Guided onboarding end-to-end tests, accessibility audit, responsive QA and full member/staff/owner E2E coverage.
+- Security/RLS review across all migrations and multi-location roles; test with separate accounts.
+- Legal review of US membership/auto-renewal/cancellation, privacy, waiver/e-sign and SMS consent wording.
+- Production monitoring, backup/restore rehearsal, support runbook and launch checklist.
