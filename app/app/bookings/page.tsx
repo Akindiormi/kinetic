@@ -2,9 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { cancelBookingAction } from "./actions";
+import { acceptWaitlistOfferAction, cancelBookingAction, declineWaitlistOfferAction } from "./actions";
 
-type BookingRow = {
+type WaitlistOfferRow = {\n  id: string;\n  session_id: string;\n  position: number;\n  offered_at: string | null;\n  offer_expires_at: string | null;\n  class_sessions: { starts_at: string; ends_at: string; classes: { title: string; locations: { name: string; timezone: string } | null } | null } | null;\n};\n\ntype BookingRow = {
   id: string;
   session_id: string;
   status: string;
@@ -33,12 +33,12 @@ export default async function MemberBookingsPage({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const [{ data: rows }, { data: promotedRows }, params] = await Promise.all([
+  await supabase.rpc("refresh_waitlist_offers");\n  const [{ data: rows }, { data: promotedRows }, { data: offerRows }, params] = await Promise.all([
     supabase.from("bookings").select("id,session_id,status,created_at,class_sessions!inner(starts_at,ends_at,status,classes(title,locations(name,timezone)))").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
     supabase.from("waitlist_entries").select("session_id,status").eq("user_id", user.id).eq("status", "offered"),
     searchParams,
   ]);
-  const bookings = (rows ?? []) as unknown as BookingRow[];
+  const bookings = (rows ?? []) as unknown as BookingRow[];\n  const offers = (offerRows ?? []) as unknown as WaitlistOfferRow[];
   const now = Date.now();
   const upcoming = bookings.filter((booking) => booking.class_sessions && new Date(booking.class_sessions.starts_at).getTime() > now && ["requested", "confirmed"].includes(booking.status));
   const history = bookings.filter((booking) => !upcoming.includes(booking));
@@ -49,7 +49,7 @@ export default async function MemberBookingsPage({
     cutoff: "The cancellation cutoff set by your gym has passed.",
     "not-cancellable": "This booking can no longer be cancelled online.",
     invalid: "Choose a booking to continue.",
-    error: "We could not cancel this booking. Please try again.",
+    error: "We could not cancel this booking. Please try again.",\n    "offer-accepted": "You accepted the waitlist offer. Your place is confirmed.",\n    "offer-requested": "You accepted the offer. Your booking is awaiting gym approval.",\n    "offer-expired": "That waitlist offer has expired. The next person has been considered.",\n    "offer-unavailable": "That place is no longer available. The waitlist has been updated.",\n    "offer-declined": "You declined the offer. The next person can now be offered the place.",\n    "offer-invalid": "There is no active waitlist offer for that session.",\n    "offer-error": "We could not process that waitlist offer. Please refresh and try again.",
   };
 
   return (
@@ -59,6 +59,19 @@ export default async function MemberBookingsPage({
         <Link href="/app" className="inline-flex items-center gap-2 text-xs font-bold text-black/50"><ArrowLeft size={14}/> MEMBER HOME</Link>
         <section className="mt-7 rounded-[30px] bg-[#161616] p-7 text-white md:p-10"><p className="section-label text-[#ee7640]">YOUR SCHEDULE</p><h1 className="display-font mt-3 text-4xl font-black tracking-[-.08em] md:text-6xl">MY BOOKINGS<span className="text-[#ee7640]">.</span></h1><p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Review your class requests and confirmed places. Cancellation follows the rules set by your gym.</p></section>
         {params.result && notices[params.result] && <p role="status" className="mt-5 rounded-2xl bg-white p-4 text-sm">{notices[params.result]}</p>}
+        {offers.length > 0 && <section className="mt-8">
+          <div className="mb-4"><p className="section-label text-[#ee7640]">A PLACE HAS OPENED UP</p><h2 className="display-font text-2xl font-black">WAITLIST OFFERS</h2><p className="mt-2 text-sm text-black/50">Accept before the deadline to turn the offer into a booking. If you decline or the offer expires, the next member gets the opportunity.</p></div>
+          <div className="space-y-3">
+            {offers.map((offer) => {
+              const session = offer.class_sessions;
+              const expiry = offer.offer_expires_at ? new Date(offer.offer_expires_at) : null;
+              return <article key={offer.id} className="rounded-[24px] border border-[#ee7640]/30 bg-white p-6 md:flex md:items-center md:justify-between md:gap-6">
+                <div><p className="section-label text-[#ee7640]">{session?.classes?.locations?.name ?? "GYM SESSION"}</p><h3 className="mt-2 text-lg font-bold">{session?.classes?.title ?? "Class session"}</h3><div className="mt-2 flex flex-wrap gap-4 text-xs text-black/50"><span>{session ? formatGymTime(session.starts_at, session.classes?.locations?.timezone, true) : "Date unavailable"}</span><span>{expiry ? `Offer expires ${expiry.toLocaleString("en-US",{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}` : "Offer deadline unavailable"}</span></div></div>
+                <div className="mt-5 flex flex-wrap gap-3 md:mt-0"><form action={acceptWaitlistOfferAction}><input type="hidden" name="session_id" value={offer.session_id}/><button className="rounded-full bg-[#ee7640] px-5 py-3 text-xs font-bold text-white">ACCEPT PLACE</button></form><form action={declineWaitlistOfferAction}><input type="hidden" name="session_id" value={offer.session_id}/><button className="rounded-full border border-black/15 px-5 py-3 text-xs font-bold">DECLINE</button></form></div>
+              </article>;
+            })}
+          </div>
+        </section>}
         <section className="mt-8">
           <div className="mb-4 flex items-end justify-between gap-4"><div><p className="section-label text-[#ee7640]">COMING UP</p><h2 className="display-font text-2xl font-black">UPCOMING BOOKINGS</h2></div><span className="text-xs font-bold text-black/45">{upcoming.length} {upcoming.length === 1 ? "SESSION" : "SESSIONS"}</span></div>
           <div className="space-y-3">
