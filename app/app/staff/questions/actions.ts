@@ -9,7 +9,7 @@ export async function respondToTrainerQuestionAction(formData:FormData) {
   const questionId=String(formData.get("question_id")??"");
   const response=String(formData.get("response")??"").trim();
   const status=String(formData.get("status")??"in_progress");
-  if(!questionId||response.length>4000||!(["in_progress","answered","closed"] as string[]).includes(status)) {
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(questionId)||response.length>4000||status==="answered"&&!response||!(["in_progress","answered","closed"] as string[]).includes(status)) {
     redirect("/app/staff/questions?result=invalid");
   }
   const {user,roles}=await getCurrentUserRoles();
