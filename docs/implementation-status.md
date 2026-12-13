@@ -109,6 +109,15 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Confirm attendance history query and location timezone rendering against the live Supabase schema.
 
 
+## Membership plan catalogue — 2026-12-13
+
+- [x] Owner/management can create location-specific membership plans with price, currency, description and billing interval.
+- [x] Plans can be activated or deactivated without deleting historical catalogue records.
+- [x] Members can review their own membership records and published plans at assigned gym locations.
+- [ ] Apply `202612130006_membership_plan_management.sql` after trainer questions migration.
+- [ ] Membership enrolment, subscription lifecycle, payment checkout and payment webhooks remain unimplemented; catalogue prices do not trigger charges.
+
+
 ## Member-to-trainer support — 2026-12-13
 
 - [x] Members can send location-scoped questions to their gym team and review conversation history.
