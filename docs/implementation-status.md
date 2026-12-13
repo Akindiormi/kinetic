@@ -109,6 +109,15 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [ ] Confirm attendance history query and location timezone rendering against the live Supabase schema.
 
 
+## Member-to-trainer support — 2026-12-13
+
+- [x] Members can send location-scoped questions to their gym team and review conversation history.
+- [x] Trainers, management and owners have a location-scoped inbox to update status and post responses.
+- [x] Support messaging is asynchronous and explicitly not presented as live chat or emergency support.
+- [ ] Apply `202612130005_trainer_questions.sql` after the workout library migration.
+- [ ] Add optional notifications when a trainer response is available; no SMS or email is sent by this workflow yet.
+
+
 ## Workout library and away-friendly plans — 2026-12-13
 
 - [x] Added workout plans, exercise rows and member assignments to the schema.
@@ -116,6 +125,7 @@ The health endpoint checks only that the Next.js API process can respond. It doe
 - [x] Coaches, management and owners have a staff workspace to create plans with difficulty, duration, exercise instructions, away-friendly flag, equipment and mandatory safety notes.
 - [x] Publishing records the authenticated coach as reviewer; database RLS requires review attribution for published plans.
 - [x] Assignment RLS is scoped to published plans and members assigned to the same location (or global member accounts).
+- [x] Member library queries are scoped to gym locations explicitly assigned to the signed-in member.
 - [ ] Apply `202612130004_workout_library.sql` after check-in migration.
 - [ ] Verify coach review and member assignment RLS against Supabase before using real member data.
 - [ ] Workout completion tracking, progress analytics and automated personalized recommendations remain future work.
