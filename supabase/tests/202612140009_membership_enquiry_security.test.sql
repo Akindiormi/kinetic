@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT ok(
   EXISTS (
@@ -93,6 +93,19 @@ SELECT ok(
 SELECT ok(
   position('membership_request_internal_notes' IN pg_catalog.pg_get_functiondef('public.update_membership_request(uuid,text,text)'::regprocedure)) > 0,
   'the authorized request-update RPC writes internal notes separately from member-visible requests'
+);
+
+SELECT ok(
+  position('public.membership_requests' IN pg_catalog.pg_get_functiondef('public.update_membership_request(uuid,text,text)'::regprocedure)) > 0
+  AND position('public.has_location_role' IN pg_catalog.pg_get_functiondef('public.update_membership_request(uuid,text,text)'::regprocedure)) > 0
+  AND position('public.membership_request_internal_notes' IN pg_catalog.pg_get_functiondef('public.update_membership_request(uuid,text,text)'::regprocedure)) > 0
+  AND EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_proc p
+    WHERE p.oid = 'public.update_membership_request(uuid,text,text)'::regprocedure
+      AND p.proconfig @> ARRAY['search_path=""']
+  ),
+  'membership request RPC qualifies database objects and pins an empty search_path'
 );
 
 SELECT * FROM finish();
