@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(6);
+SELECT plan(7);
 
 SELECT ok(
   NOT EXISTS (
@@ -16,6 +16,22 @@ SELECT ok(
       ), '<unset>') <> ''
   ),
   'every public SECURITY DEFINER function pins an empty search_path'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_proc p
+    JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+    CROSS JOIN LATERAL pg_catalog.aclexplode(
+      COALESCE(p.proacl, pg_catalog.acldefault('f', p.proowner))
+    ) AS privilege
+    WHERE n.nspname = 'public'
+      AND p.prosecdef
+      AND privilege.grantee = 0
+      AND privilege.privilege_type = 'EXECUTE'
+  ),
+  'no public SECURITY DEFINER function is executable by PUBLIC'
 );
 
 SELECT ok(
