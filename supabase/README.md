@@ -11,14 +11,11 @@ Do not commit service-role keys. Keep privileged database actions in server-only
 
 ## Migration-history safety
 
-There is a known unresolved duplicate migration version in this repository:
+The historical duplicate version `202612130022` has been resolved in the active repository migration chain. The original Stripe SQL is preserved under `supabase/archive/`; the canonical `202612130022` migration remains the member-directory policy, and `202612140014_reconcile_stripe_connect_accounts.sql` idempotently ensures both feature sets exist.
 
-- `202612130022_member_directory_read_access.sql`
-- `202612130022_stripe_connect_accounts.sql`
+The migration-version validator now rejects every duplicate version. The forward-only reconciliation migration is designed to converge whether a remote project's recorded `202612130022` originally represented the member-directory SQL or the Stripe SQL.
 
-The CI migration-version check quarantines this exact historical collision and rejects additional duplicate versions. It does **not** resolve the collision or establish which migration, if either, has already been applied remotely.
-
-**Do not run `supabase db push`, rename either migration, or manually edit `supabase_migrations.schema_migrations` until the linked project's migration history has been inspected and reconciled.** First capture the output of `supabase migration list --linked`, compare it with the repository migration files, and agree on a forward-only reconciliation plan. Preserve a database backup before any corrective operation.
+**Do not run `supabase db push` against a linked project until its migration list and schema have been inspected and backed up.** Follow `supabase/MIGRATION_RECONCILIATION.md` and confirm there are no unexpected remote versions or schema drift before applying the new migration.
 
 The membership enquiry pgTAP regression suite is at `supabase/tests/202612140009_membership_enquiry_security.test.sql`. It is committed but must be run against a disposable/local Supabase database after the migration history is made consistent; CI's lint, typecheck, and build do not execute SQL tests.
 
