@@ -18,6 +18,8 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Validate Supabase migration versions
+        run: node scripts/check-migration-versions.mjs
       - name: Lint
         run: npm run lint
       - name: Type check
