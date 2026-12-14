@@ -53,7 +53,7 @@ BEGIN
     RETURN NULL;
   END IF;
 
-  v_offer_hours := pg_catalog.greatest(1, pg_catalog.least(COALESCE(v_offer_hours, 12), 72));
+  v_offer_hours := GREATEST(1, LEAST(COALESCE(v_offer_hours, 12), 72));
 
   -- A malformed legacy offer without an expiry must not remain in limbo.
   UPDATE public.waitlist_entries
