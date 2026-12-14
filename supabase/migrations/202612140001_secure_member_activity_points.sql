@@ -9,7 +9,7 @@ create or replace function public.record_community_post_activity()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 begin
   insert into public.member_activity_events(member_id, activity_type, source_id, points)
@@ -29,7 +29,7 @@ create or replace function public.record_challenge_join_activity()
 returns trigger
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
 begin
   insert into public.member_activity_events(member_id, activity_type, source_id, points)
@@ -47,3 +47,10 @@ for each row execute function public.record_challenge_join_activity();
 
 revoke all on function public.record_community_post_activity() from public, anon, authenticated;
 revoke all on function public.record_challenge_join_activity() from public, anon, authenticated;
+
+-- Harden the earlier engagement triggers as well: SECURITY DEFINER functions
+-- must not resolve objects through a writable schema search path.
+alter function public.record_workout_activity() set search_path = '';
+alter function public.record_food_activity() set search_path = '';
+revoke all on function public.record_workout_activity() from public, anon, authenticated;
+revoke all on function public.record_food_activity() from public, anon, authenticated;
