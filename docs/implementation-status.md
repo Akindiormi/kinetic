@@ -480,7 +480,7 @@ This dated snapshot is the current working record. Earlier sections contain hist
 
 ### Privileged database function hardening — 2026-12-14
 - [x] Audited all application-owned `SECURITY DEFINER` functions in the public schema across the current migration set.
-- [x] Added migration `202612140002_harden_security_definer_functions.sql` to pin their search paths to empty and replace broad/default execution with an explicit authenticated RPC allowlist; trigger-only functions are not exposed as RPCs. The role-check helper retains a narrow `anon` grant because existing public-read RLS policies call it, and returns false when `auth.uid()` is null.
+- [x] Added migration `202612140002_harden_security_definer_functions.sql` to pin their search paths to empty and replace broad/default execution with an explicit authenticated RPC allowlist; trigger-only functions are not exposed as RPCs; default privileges for new functions created by the migration owner are also restricted. The role-check helper retains a narrow `anon` grant because existing public-read RLS policies call it, and returns false when `auth.uid()` is null.
 - [x] Added pgTAP regression checks for empty search paths, anonymous execution denial, RLS helper access and trigger-only function isolation.
 - [ ] Run the migration and pgTAP suite on a disposable Supabase project; no database execution has been performed from this repository-only workflow.
 - [ ] Resolve the duplicate `202612130022` migration version against the actual remote migration history before any rollout.
