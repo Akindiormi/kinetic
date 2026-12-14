@@ -1,7 +1,6 @@
--- Pin every application-owned SECURITY DEFINER function to an empty search_path.
--- The migration chain adds RPCs and trigger functions after the initial hardening
--- migration, so apply the invariant to the complete final public-schema function set.
--- Function bodies must schema-qualify application objects; pg_catalog remains implicit.
+-- Pin every application-owned SECURITY DEFINER function to a trusted search_path.
+-- Some existing function bodies intentionally use unqualified public objects.
+-- Keep public before pg_temp; API roles must not be able to CREATE in public.
 
 DO $$
 DECLARE
@@ -22,7 +21,7 @@ BEGIN
       target.nspname,
       target.proname,
       target.identity_arguments,
-      ''
+      'public, pg_temp'
     );
   END LOOP;
 END;
