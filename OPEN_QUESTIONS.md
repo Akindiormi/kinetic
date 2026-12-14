@@ -56,3 +56,9 @@ For each proposed feature, the owner can choose: **Keep, Modify, Remove, Add, Pr
 - [ ] Which onboarding and notification settings must be configurable by the owner rather than fixed defaults?
 
 - [ ] How should a newly registered member become associated with a gym location: owner/staff invitation, a membership enquiry/approval, an invitation code, or member self-selection from a public list? Define abuse prevention and whether browsing multiple gyms is allowed before enabling location selection.
+
+
+## Activity points and reward integrity
+- [ ] Are activity points purely motivational, or can they be redeemed for discounts, prizes, membership credit or other value?
+- [ ] Which self-reported activities earn points (food logs, workout sessions, community posts), and should there be daily limits, cooldowns, trainer verification or moderation before points count?
+- [ ] What happens to points if a workout assignment is paused, a post is removed, or an activity is reported as fraudulent?
