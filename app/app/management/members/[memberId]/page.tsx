@@ -31,7 +31,7 @@ export default async function MemberProfilePage({ params, searchParams }: { para
   const [membershipsResult, attendanceResult, workoutsResult] = await Promise.all([
     supabase.from("memberships").select("id,status,starts_at,ends_at,renewal_at,created_at,membership_plans(name,billing_interval,price_cents,currency)").eq("user_id", memberId).eq("location_id", location.id).order("created_at", { ascending: false }),
     supabase.from("check_ins").select("id,method,checked_in_at").eq("user_id", memberId).eq("location_id", location.id).order("checked_in_at", { ascending: false }).limit(20),
-    supabase.from("member_workout_assignments").select("id,status,starts_on,workout_plans(title,difficulty,duration_minutes)").eq("member_id", memberId).order("created_at", { ascending: false }).limit(10),
+    supabase.from("member_workout_assignments").select("id,status,starts_on,workout_plans!inner(title,difficulty,duration_minutes,location_id)").eq("member_id", memberId).eq("workout_plans.location_id", location.id).order("created_at", { ascending: false }).limit(10),
   ]);
 
   const money = (cents: number, currency: string) => new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
