@@ -48,10 +48,14 @@ export async function declineWaitlistOfferAction(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  const { error } = await supabase.rpc("decline_waitlist_offer", { p_session_id: sessionId });
+  const { data, error } = await supabase.rpc("decline_waitlist_offer", { p_session_id: sessionId });
   if (error) redirect("/app/bookings?result=offer-error");
   revalidatePath("/app/bookings");
   revalidatePath("/app/classes");
   revalidatePath("/app/staff/bookings");
-  redirect("/app/bookings?result=offer-declined");
+  const result = (data as { result?: string } | null)?.result;
+  if (result === "offer_expired") redirect("/app/bookings?result=offer-expired");
+  if (result === "session_unavailable") redirect("/app/bookings?result=offer-unavailable");
+  if (result === "declined") redirect("/app/bookings?result=offer-declined");
+  redirect("/app/bookings?result=offer-invalid");
 }
