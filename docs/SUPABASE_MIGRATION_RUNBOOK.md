@@ -49,6 +49,20 @@ Apply in this order on a clean database. If a migration is already present in th
 | 27 | `202612130020_member_notification_inbox.sql` | Adds a private in-app notification inbox and records notifications when waitlist offers are created. External email/SMS delivery is not included. |
 | 28 | `202612130021_payment_processing_foundation.sql` | Adds payment idempotency metadata and a server-only webhook event ledger. Stripe is selected, but this migration does not connect it or activate memberships. |
 | 29 | `202612130022_stripe_connect_accounts.sql` | Adds a private per-location Stripe connected-account record and provider-account references for direct-charge reconciliation. Server-only writes; no onboarding or checkout integration is included. |
+| 30 | `202612130023_member_profile_contact_updates.sql` | Adds the member profile contact-update workflow. |
+| 31 | `202612130024_fitness_learning_hub.sql` | Adds the fitness learning/tutorial hub foundation. |
+| 32 | `202612130025_scope_learning_hub_to_members.sql` | Restricts learning-hub access to eligible members; follows migration 024. |
+| 33 | `202612130026_kling_video_output_tracking.sql` | Tracks generated learning-video outputs. |
+| 34 | `202612130027_learning_video_archival_status.sql` | Adds archival lifecycle status for learning videos. |
+| 35 | `202612130028_link_tutorials_to_generation_requests.sql` | Links tutorials to their video-generation requests. |
+| 36 | `202612130029_trainer_roster_and_workout_progress.sql` | Adds trainer roster and workout-progress data. |
+| 37 | `202612130030_nutrition_programmes_and_food_logs.sql` | Adds nutrition programmes and member food logs. |
+| 38 | `202612130031_member_engagement_community.sql` | Adds activity events, gym challenges, community posts and push-subscription storage. |
+| 39 | `202612130032_nutrition_and_challenge_notifications.sql` | Adds in-app notifications for nutrition and challenge workflows. |
+| 40 | `202612140001_secure_member_activity_points.sql` | Removes member self-insert access to activity points and awards community/challenge points only from database triggers. |
+
+**Migration-version blocker found 2026-12-14:** the repository contains both `202612130022_member_directory_read_access.sql` and `202612130022_stripe_connect_accounts.sql`. Supabase migration versions must be unique. Reconcile the remote migration history and determine whether either file has been applied before renaming or re-versioning anything. Do not run the full sequence or production migrations until this duplicate version is resolved. The table above also extends the previous runbook; it is not evidence that these migrations have been applied.
+
 
 The sequence above preserves the explicit dependency pairs: booking 001 → 002 → 003; trainer assignment 001 → trainer schedule 002; membership requests 007 → secure updates 010 → private notes 011; testimonials 009 → permission confirmation 012. The remaining timestamp order is retained to keep the rollout predictable.
 
