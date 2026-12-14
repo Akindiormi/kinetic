@@ -30,6 +30,14 @@ SELECT ok(
   'anonymous role cannot execute public SECURITY DEFINER functions'
 );
 
+SET LOCAL ROLE anon;
+SELECT is(
+  public.has_location_role('00000000-0000-0000-0000-000000000000'::uuid, ARRAY['owner']::text[]),
+  false,
+  'anonymous role receives no location-role elevation'
+);
+RESET ROLE;
+
 SELECT ok(
   pg_catalog.has_function_privilege(
     'authenticated',
