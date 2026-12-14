@@ -491,7 +491,7 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Removed direct assignment insert access; application assignment creation continues through the location- and role-validated `assign_nutrition_plan_to_member` RPC.
 - [x] Removed the stale `assigned_by = auth.uid()` read shortcut so a former coach does not retain access after losing their location role.
 - [x] Added migration `202612140003_lock_nutrition_assignment_writes.sql` and pgTAP privilege regression checks.
-- [ ] Run migrations 041–046 and pgTAP tests on a disposable Supabase project after reconciling the duplicate migration version.
+- [ ] Run migrations 041–047 and pgTAP tests on a disposable Supabase project after reconciling the duplicate migration version.
 
 
 ### Workout-session write security — 2026-12-14
@@ -499,7 +499,7 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Added `log_member_workout_session`, which verifies the signed-in member owns an active assignment, validates optional metrics and stamps completion time on the server.
 - [x] Updated the member workout action to use the validated RPC without changing the self-reported workout logging flow.
 - [x] Added migration `202612140004_secure_workout_session_logging.sql` and pgTAP privilege regression tests.
-- [ ] Run migrations 041–046 and their pgTAP tests on a disposable Supabase project after resolving the duplicate migration version. Workout completion remains member-reported, not independently verified by the system.
+- [ ] Run migrations 041–047 and their pgTAP tests on a disposable Supabase project after resolving the duplicate migration version. Workout completion remains member-reported, not independently verified by the system.
 
 
 ### Workout assignment write restrictions — 2026-12-14
@@ -507,7 +507,7 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Removed direct assignment inserts; staff assignment continues through the location- and role-validated `assign_workout_to_member` RPC.
 - [x] Removed the former-assigner read shortcut so a trainer who loses location access does not retain assignment visibility.
 - [x] Added migration `202612140005_lock_workout_assignment_writes.sql` and pgTAP privilege regression tests.
-- [ ] Run migrations 041–046 and pgTAP tests on a disposable Supabase project after reconciling migration history.
+- [ ] Run migrations 041–047 and pgTAP tests on a disposable Supabase project after reconciling migration history.
 
 
 ### Explicit member location isolation — 2026-12-14
@@ -516,4 +516,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Updated check-in, workout assignment, nutrition assignment and challenge notifications to require an explicit member assignment at the relevant gym.
 - [x] Added pgTAP regression checks for the member-location policies and RPCs.
 - [ ] Confirm the owner-approved member-to-gym association workflow before rollout; the current app already requires an explicit location assignment for community access.
-- [ ] Run migrations 041–046 and pgTAP tests on a disposable Supabase project after resolving the duplicate migration version.
+- [ ] Run migrations 041–047 and pgTAP tests on a disposable Supabase project after resolving the duplicate migration version.
+
+
+### Community post location integrity — 2026-12-14
+- [x] Removed the author update policy because it allowed a member to change a post's location after creation.
+- [x] Revoked direct post UPDATE privileges; the current app has no post-edit workflow and retains post reads/deletion.
+- [x] Added migration `202612140008_lock_community_post_location.sql` and pgTAP privilege regression checks.
+- [ ] Run migrations 041–047 and all pgTAP tests on a disposable Supabase project after resolving the duplicate migration version.
