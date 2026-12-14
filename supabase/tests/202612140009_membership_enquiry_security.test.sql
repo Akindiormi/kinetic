@@ -43,8 +43,7 @@ SELECT ok(
     JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public'
       AND c.relname = 'membership_requests'
-      AND p.polcmd IN ('w', 'a', 'd')
-      AND p.polname = 'membership_requests_staff_update'
+      AND p.polcmd IN ('w', '*')
   ),
   'membership request status cannot be changed through the removed direct staff update policy'
 );
