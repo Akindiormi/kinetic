@@ -33,12 +33,11 @@ export async function logWorkoutSessionAction(formData: FormData) {
 
   if (assignmentError || !assignment) redirect("/app/workouts?result=log-unavailable");
 
-  const { error } = await supabase.from("member_workout_sessions").insert({
-    assignment_id: assignmentId,
-    member_id: user.id,
-    duration_minutes: duration,
-    effort_rating: effort,
-    notes: notes || null,
+  const { error } = await supabase.rpc("log_member_workout_session", {
+    p_assignment_id: assignmentId,
+    p_duration_minutes: duration,
+    p_effort_rating: effort,
+    p_notes: notes || null,
   });
 
   if (error) redirect("/app/workouts?result=log-error");
