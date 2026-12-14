@@ -52,10 +52,10 @@ BEGIN
   )
   VALUES (
     p_request_id,
-    pg_catalog.nullif(
-      pg_catalog.left(pg_catalog.btrim(pg_catalog.coalesce(p_staff_note, '')), 1000),
-      ''
-    ),
+    CASE
+      WHEN pg_catalog.btrim(COALESCE(p_staff_note, '')) = '' THEN NULL
+      ELSE pg_catalog.left(pg_catalog.btrim(COALESCE(p_staff_note, '')), 1000)
+    END,
     auth.uid(),
     pg_catalog.now()
   )
