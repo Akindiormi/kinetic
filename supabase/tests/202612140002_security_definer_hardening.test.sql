@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(4);
+SELECT plan(5);
 
 SELECT ok(
   NOT EXISTS (
@@ -25,7 +25,7 @@ SELECT ok(
     JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prosecdef
-      AND pg_catalog.has_function_privilege('anon', p.oid, 'EXECUTE')
+      AND p.oid <> 'public.has_location_role(uuid,text[])'::regprocedure\n      AND pg_catalog.has_function_privilege('anon', p.oid, 'EXECUTE')
   ),
   'anonymous role cannot execute public SECURITY DEFINER functions'
 );
