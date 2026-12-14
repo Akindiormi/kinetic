@@ -29,4 +29,4 @@ DROP POLICY IF EXISTS nutrition_assignments_member_update
 
 REVOKE INSERT, UPDATE, DELETE
   ON TABLE public.member_nutrition_assignments
-  FROM anon, authenticated;
+  FROM PUBLIC, anon, authenticated;
