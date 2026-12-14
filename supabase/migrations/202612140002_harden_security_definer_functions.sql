@@ -75,7 +75,7 @@ REVOKE ALL ON FUNCTION public.record_community_post_activity() FROM PUBLIC, anon
 REVOKE ALL ON FUNCTION public.record_challenge_join_activity() FROM PUBLIC, anon, authenticated;
 
 -- RLS policies call this helper, and the application calls the listed RPCs.
-GRANT EXECUTE ON FUNCTION public.has_location_role(uuid, text[]) TO authenticated;
+-- Public-read RLS policies also invoke this helper. For anon, auth.uid() is NULL\n-- and the helper can only return false; no other privileged RPC is exposed.\nGRANT EXECUTE ON FUNCTION public.has_location_role(uuid, text[]) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.assign_location_role(uuid, uuid, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.create_owner_location(text, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.book_class_session(uuid) TO authenticated;
