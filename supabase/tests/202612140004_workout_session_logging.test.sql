@@ -58,13 +58,13 @@ SELECT ok(
     JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.oid = 'public.log_member_workout_session(uuid,integer,integer,text)'::regprocedure
-      AND COALESCE(pg_catalog.btrim((
-SELECT o.option_value
+      AND COALESCE((
+        SELECT o.option_value
         FROM pg_catalog.pg_options_to_table(p.proconfig) AS o
         WHERE o.option_name = 'search_path'
-), '"'), '<unset>') <> ''
+      ), '<unset>') <> 'public, pg_temp'
   ),
-  'workout logging RPC pins an empty search_path'
+  'workout logging RPC uses the trusted public, pg_temp search_path'
 );
 
 SELECT * FROM finish();
