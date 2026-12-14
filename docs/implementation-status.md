@@ -500,3 +500,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Updated the member workout action to use the validated RPC without changing the self-reported workout logging flow.
 - [x] Added migration `202612140004_secure_workout_session_logging.sql` and pgTAP privilege regression tests.
 - [ ] Run migrations 041–043 and their pgTAP tests on a disposable Supabase project after resolving the duplicate migration version. Workout completion remains member-reported, not independently verified by the system.
+
+
+### Workout assignment write restrictions — 2026-12-14
+- [x] Removed direct member updates that could change workout plan, assignment status, coach notes or assignment metadata.
+- [x] Removed direct assignment inserts; staff assignment continues through the location- and role-validated `assign_workout_to_member` RPC.
+- [x] Removed the former-assigner read shortcut so a trainer who loses location access does not retain assignment visibility.
+- [x] Added migration `202612140005_lock_workout_assignment_writes.sql` and pgTAP privilege regression tests.
+- [ ] Run migrations 041–044 and pgTAP tests on a disposable Supabase project after reconciling migration history.
