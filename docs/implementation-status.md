@@ -492,3 +492,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Removed the stale `assigned_by = auth.uid()` read shortcut so a former coach does not retain access after losing their location role.
 - [x] Added migration `202612140003_lock_nutrition_assignment_writes.sql` and pgTAP privilege regression checks.
 - [ ] Run migrations 041–042 and pgTAP tests on a disposable Supabase project after reconciling the duplicate migration version.
+
+
+### Workout-session write security — 2026-12-14
+- [x] Removed direct member inserts into `member_workout_sessions`, which also feed the activity-points trigger.
+- [x] Added `log_member_workout_session`, which verifies the signed-in member owns an active assignment, validates optional metrics and stamps completion time on the server.
+- [x] Updated the member workout action to use the validated RPC without changing the self-reported workout logging flow.
+- [x] Added migration `202612140004_secure_workout_session_logging.sql` and pgTAP privilege regression tests.
+- [ ] Run migrations 041–043 and their pgTAP tests on a disposable Supabase project after resolving the duplicate migration version. Workout completion remains member-reported, not independently verified by the system.
