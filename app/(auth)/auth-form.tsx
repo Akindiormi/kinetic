@@ -98,7 +98,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       <h1 className="display-font mt-4 text-4xl font-black leading-[1.05] tracking-[-.07em] md:text-5xl">{isRegister ? <>MAKE YOUR<br />MOVE.</> : <>GOOD TO<br />SEE YOU.</>}</h1>
       <p className="mt-5 text-sm leading-6 text-black/55">{isRegister ? "Create an account to keep your fitness experience connected." : "Sign in to continue to your KINETIC space."}</p>
 
-      {recoveryErrorMessage && <p role="alert" className="mt-6 rounded-xl bg-[#ee7640]/10 p-4 text-sm leading-6 text-[#8b3d1e]">{recoveryErrorMessage}</p>}\n      <form onSubmit={handleSubmit} className="mt-9 space-y-4">
+      {recoveryErrorMessage && <p role="alert" className="mt-6 rounded-xl bg-[#ee7640]/10 p-4 text-sm leading-6 text-[#8b3d1e]">{recoveryErrorMessage}</p>}
+      <form onSubmit={handleSubmit} className="mt-9 space-y-4">
         {isRegister && <label className="block text-xs font-bold">FULL NAME<input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-4 text-sm outline-none transition focus:border-[#ee7640]" placeholder="Your name" /></label>}
         <label className="block text-xs font-bold">EMAIL ADDRESS<input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-4 text-sm outline-none transition focus:border-[#ee7640]" placeholder="you@example.com" /></label>
         <label className="block text-xs font-bold">PASSWORD<input required minLength={8} type="password" autoComplete={isRegister ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-4 text-sm outline-none transition focus:border-[#ee7640]" placeholder="At least 8 characters" /></label>
