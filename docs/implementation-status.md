@@ -476,3 +476,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [ ] Apply and verify the migration on a disposable Supabase project before development/staging rollout; verify authenticated direct inserts/updates/deletes are denied while trigger-created records succeed.
 - [ ] Reconcile the duplicate Supabase migration version: both `202612130022_member_directory_read_access.sql` and `202612130022_stripe_connect_accounts.sql` currently use the same version prefix. Do not apply the migration set until this is resolved against the remote migration history.
 - [ ] GitHub Actions must pass on the resulting commit; code-level CI does not validate live RLS or trigger behavior.
+
+
+### Privileged database function hardening — 2026-12-14
+- [x] Audited all application-owned `SECURITY DEFINER` functions in the public schema across the current migration set.
+- [x] Added migration `202612140002_harden_security_definer_functions.sql` to pin their search paths to empty and replace broad/default execution with an explicit authenticated RPC allowlist; trigger-only functions are not exposed as RPCs.
+- [x] Added pgTAP regression checks for empty search paths, anonymous execution denial, RLS helper access and trigger-only function isolation.
+- [ ] Run the migration and pgTAP suite on a disposable Supabase project; no database execution has been performed from this repository-only workflow.
+- [ ] Resolve the duplicate `202612130022` migration version against the actual remote migration history before any rollout.
