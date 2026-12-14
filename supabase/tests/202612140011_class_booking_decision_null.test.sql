@@ -16,7 +16,7 @@ SELECT ok(
     FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.decide_class_booking(uuid,text)'::regprocedure
       AND p.prosecdef
-      AND p.proconfig @> ARRAY['search_path=""']
+      AND p.proconfig @> ARRAY['search_path=public, pg_temp']
   )
   AND NOT pg_catalog.has_function_privilege(
     'anon',
@@ -28,7 +28,7 @@ SELECT ok(
     'public.decide_class_booking(uuid,text)',
     'EXECUTE'
   ),
-  'booking decision RPC remains SECURITY DEFINER with an empty search_path and authenticated-only execution'
+  'booking decision RPC remains SECURITY DEFINER with the trusted public, pg_temp search_path and authenticated-only execution'
 );
 
 SELECT * FROM finish();
