@@ -30,3 +30,5 @@ The global `public.refresh_waitlist_offers()` RPC is restricted to the Supabase 
 The application exposes a server-only worker endpoint at `/api/cron/refresh-waitlist`. Configure the deployment scheduler to call it periodically with an `Authorization: Bearer <CRON_SECRET>` header. Set `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in the server environment. Never expose the service-role key to browser code. The worker should be smoke-tested in staging before enabling its schedule.
 
 The waitlist RPC regression suite is `supabase/tests/202612140013_waitlist_rpc_security.test.sql`. It verifies empty search paths, function privileges, malformed expiry handling, and lock order. It still requires execution with the Supabase pgTAP test runner.
+
+See `supabase/MIGRATION_RECONCILIATION.md` for the safe duplicate-version investigation, `supabase/MEMBERSHIP_LIFECYCLE.md` for the membership automation decisions that require owner approval, and `supabase/STAGING_VERIFICATION.md` for the end-to-end release checklist.
