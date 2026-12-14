@@ -17,11 +17,10 @@ BEGIN
       AND p.prosecdef
   LOOP
     EXECUTE pg_catalog.format(
-      'ALTER FUNCTION %I.%I(%s) SET search_path = %L',
+      'ALTER FUNCTION %I.%I(%s) SET search_path = public, pg_temp',
       target.nspname,
       target.proname,
-      target.identity_arguments,
-      'public, pg_temp'
+      target.identity_arguments
     );
   END LOOP;
 END;
