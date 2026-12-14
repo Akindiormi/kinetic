@@ -8,7 +8,7 @@ const migrationFiles = readdirSync(migrationsDirectory)
 
 const versions = new Map();
 for (const file of migrationFiles) {
-  const match = /^(\d{14})_/.exec(file);
+  const match = /^(\d{12})_/.exec(file);
   if (!match) {
     console.error(`Invalid migration filename (expected 12-digit version prefix): ${file}`);
     process.exitCode = 1;
