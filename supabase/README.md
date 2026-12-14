@@ -21,3 +21,12 @@ The CI migration-version check quarantines this exact historical collision and r
 **Do not run `supabase db push`, rename either migration, or manually edit `supabase_migrations.schema_migrations` until the linked project's migration history has been inspected and reconciled.** First capture the output of `supabase migration list --linked`, compare it with the repository migration files, and agree on a forward-only reconciliation plan. Preserve a database backup before any corrective operation.
 
 The membership enquiry pgTAP regression suite is at `supabase/tests/202612140009_membership_enquiry_security.test.sql`. It is committed but must be run against a disposable/local Supabase database after the migration history is made consistent; CI's lint, typecheck, and build do not execute SQL tests.
+
+
+## Waitlist refresh worker
+
+The global `public.refresh_waitlist_offers()` RPC is restricted to the Supabase `service_role`. It must never be called from a member page or with a user session because it processes waitlists across all gym locations.
+
+The application exposes a server-only worker endpoint at `/api/cron/refresh-waitlist`. Configure the deployment scheduler to call it periodically with an `Authorization: Bearer <CRON_SECRET>` header. Set `CRON_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in the server environment. Never expose the service-role key to browser code. The worker should be smoke-tested in staging before enabling its schedule.
+
+The waitlist RPC regression suite is `supabase/tests/202612140013_waitlist_rpc_security.test.sql`. It verifies empty search paths, function privileges, malformed expiry handling, and lock order. It still requires execution with the Supabase pgTAP test runner.
