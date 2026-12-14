@@ -3,31 +3,31 @@ BEGIN;
 SELECT plan(9);
 
 SELECT ok(
-  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp']
      FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.offer_next_waitlist_member(uuid)'::regprocedure),
-  'offer creation is SECURITY DEFINER with an empty search_path'
+  'offer creation is SECURITY DEFINER with the trusted public, pg_temp search_path'
 );
 
 SELECT ok(
-  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp']
      FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.refresh_waitlist_offers()'::regprocedure),
-  'offer refresh is SECURITY DEFINER with an empty search_path'
+  'offer refresh is SECURITY DEFINER with the trusted public, pg_temp search_path'
 );
 
 SELECT ok(
-  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp']
      FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.accept_waitlist_offer(uuid)'::regprocedure),
-  'offer acceptance is SECURITY DEFINER with an empty search_path'
+  'offer acceptance is SECURITY DEFINER with the trusted public, pg_temp search_path'
 );
 
 SELECT ok(
-  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+  (SELECT p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp']
      FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.decline_waitlist_offer(uuid)'::regprocedure),
-  'offer decline is SECURITY DEFINER with an empty search_path'
+  'offer decline is SECURITY DEFINER with the trusted public, pg_temp search_path'
 );
 
 SELECT ok(
