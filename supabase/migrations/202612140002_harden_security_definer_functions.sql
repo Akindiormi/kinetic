@@ -74,6 +74,12 @@ REVOKE ALL ON FUNCTION public.notify_members_new_challenge() FROM PUBLIC, anon, 
 REVOKE ALL ON FUNCTION public.record_community_post_activity() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.record_challenge_join_activity() FROM PUBLIC, anon, authenticated;
 
+-- Prevent newly created functions owned by this migration role from inheriting
+-- broad API execution. New RPCs must receive explicit grants below their definitions.
+ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated;
+
 -- RLS policies call this helper, and the application calls the listed RPCs.
 -- Public-read RLS policies also invoke this helper. For anon, auth.uid() is NULL\n-- and the helper can only return false; no other privileged RPC is exposed.\nGRANT EXECUTE ON FUNCTION public.has_location_role(uuid, text[]) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.assign_location_role(uuid, uuid, text) TO authenticated;
