@@ -484,3 +484,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Added pgTAP regression checks for empty search paths, anonymous execution denial, RLS helper access and trigger-only function isolation.
 - [ ] Run the migration and pgTAP suite on a disposable Supabase project; no database execution has been performed from this repository-only workflow.
 - [ ] Resolve the duplicate `202612130022` migration version against the actual remote migration history before any rollout.
+
+
+### Nutrition assignment write restrictions — 2026-12-14
+- [x] Removed direct member update access to nutrition assignments, preventing members from changing assignment status, coach notes or assignment metadata.
+- [x] Removed direct assignment insert access; application assignment creation continues through the location- and role-validated `assign_nutrition_plan_to_member` RPC.
+- [x] Removed the stale `assigned_by = auth.uid()` read shortcut so a former coach does not retain access after losing their location role.
+- [x] Added migration `202612140003_lock_nutrition_assignment_writes.sql` and pgTAP privilege regression checks.
+- [ ] Run migrations 041–042 and pgTAP tests on a disposable Supabase project after reconciling the duplicate migration version.
