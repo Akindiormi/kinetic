@@ -1,4 +1,3 @@
 {
-  "$schema": "https://supabase.com/changelog/supabase-cli-config-jsonc-default",
   "project_id": "kinetic"
 }
