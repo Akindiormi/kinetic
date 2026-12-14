@@ -468,3 +468,11 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Product enquiry links now preselect a dedicated `product_enquiry` request type while retaining the editable product-specific message and location.
 - [x] Public lead validation accepts the dedicated product enquiry type; migration `202612130018_product_enquiry_type.sql` adds it to the database constraint.
 - [ ] Apply migration 018 after public lead capture migration 016 and verify staff lead inbox classification in Supabase.
+
+### Engagement points security hardening — 2026-12-14
+- [x] Removed authenticated member insert access to `member_activity_events`; members can no longer award themselves arbitrary activity types or point values.
+- [x] Community-post and challenge-join points are now written by security-definer database triggers, not by client-session server actions.
+- [x] Added migration `202612140001_secure_member_activity_points.sql` and removed duplicate app-side point writes.
+- [ ] Apply and verify the migration on a disposable Supabase project before development/staging rollout; verify authenticated direct inserts/updates/deletes are denied while trigger-created records succeed.
+- [ ] Reconcile the duplicate Supabase migration version: both `202612130022_member_directory_read_access.sql` and `202612130022_stripe_connect_accounts.sql` currently use the same version prefix. Do not apply the migration set until this is resolved against the remote migration history.
+- [ ] GitHub Actions must pass on the resulting commit; code-level CI does not validate live RLS or trigger behavior.
