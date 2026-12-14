@@ -1,6 +1,6 @@
 -- Generate in-app alerts for coach-assigned nutrition plans and newly published gym challenges.
 create or replace function public.notify_member_nutrition_assignment()
-returns trigger language plpgsql security definer set search_path=public as $$
+returns trigger language plpgsql security definer set search_path='' as $
 declare v_title text; v_location_id uuid;
 begin
  select title,location_id into v_title,v_location_id from public.nutrition_plans where id=new.nutrition_plan_id;
@@ -31,5 +31,5 @@ drop trigger if exists new_challenge_notification on public.member_challenges;
 create trigger new_challenge_notification after insert on public.member_challenges
 for each row execute function public.notify_members_new_challenge();
 
-revoke all on function public.notify_member_nutrition_assignment() from public;
-revoke all on function public.notify_members_new_challenge() from public;
+revoke all on function public.notify_member_nutrition_assignment() from public, anon, authenticated;
+revoke all on function public.notify_members_new_challenge() from public, anon, authenticated;
