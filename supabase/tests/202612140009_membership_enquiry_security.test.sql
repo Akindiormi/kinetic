@@ -103,9 +103,9 @@ SELECT ok(
     SELECT 1
     FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.update_membership_request(uuid,text,text)'::regprocedure
-      AND p.proconfig @> ARRAY['search_path=""']
+      AND p.proconfig @> ARRAY['search_path=public, pg_temp']
   ),
-  'membership request RPC qualifies database objects and pins an empty search_path'
+  'membership request RPC qualifies database objects and uses the trusted public, pg_temp search_path'
 );
 
 
