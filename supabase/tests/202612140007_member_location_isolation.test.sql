@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(12);
 
 SELECT ok(
   position(
@@ -96,6 +96,40 @@ SELECT ok(
       AND lower(pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid)) NOT LIKE '%is null%'
   ),
   'challenge joining requires explicit location assignment'
+);
+
+SELECT ok(
+  (
+    SELECT pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid)
+    FROM pg_catalog.pg_policy p
+    JOIN pg_catalog.pg_class c ON c.oid = p.polrelid
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relname = 'fitness_tutorial_favorites'
+      AND p.polname = 'tutorial_favorites_self_manage'
+  ) LIKE '%ra.location_id = t.location_id%'
+  AND (
+    SELECT pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid)
+    FROM pg_catalog.pg_policy p
+    JOIN pg_catalog.pg_class c ON c.oid = p.polrelid
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relname = 'fitness_tutorial_progress'
+      AND p.polname = 'tutorial_progress_self_manage'
+  ) LIKE '%ra.location_id = t.location_id%',
+  'tutorial favorites and progress require explicit location assignment'
+);
+
+SELECT ok(
+  position(
+    'ra.location_id = new.location_id'
+    IN lower(pg_catalog.pg_get_functiondef('public.notify_members_new_challenge()'::regprocedure))
+  ) > 0
+  AND position(
+    'ra.location_id is null'
+    IN lower(pg_catalog.pg_get_functiondef('public.notify_members_new_challenge()'::regprocedure))
+  ) = 0,
+  'challenge notifications target only explicitly assigned members'
 );
 
 SELECT ok(
