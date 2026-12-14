@@ -1,6 +1,27 @@
 BEGIN;
 
-SELECT plan(7);
+SELECT plan(8);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_default_acl d
+    LEFT JOIN pg_catalog.pg_namespace n ON n.oid = d.defaclnamespace
+    CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS privilege
+    WHERE d.defaclobjtype = 'f'
+      AND (d.defaclnamespace = 0 OR n.nspname = 'public')
+      AND privilege.privilege_type = 'EXECUTE'
+      AND (
+        privilege.grantee = 0
+        OR privilege.grantee IN (
+          SELECT r.oid
+          FROM pg_catalog.pg_roles r
+          WHERE r.rolname IN ('anon', 'authenticated')
+        )
+      )
+  ),
+  'default function privileges do not grant API execution'
+);
 
 SELECT ok(
   NOT EXISTS (
