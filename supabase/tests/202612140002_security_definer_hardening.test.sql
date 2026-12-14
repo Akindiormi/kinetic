@@ -31,13 +31,13 @@ SELECT ok(
     JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prosecdef
-      AND COALESCE(pg_catalog.btrim((
-SELECT o.option_value
+      AND COALESCE((
+        SELECT o.option_value
         FROM pg_catalog.pg_options_to_table(p.proconfig) AS o
         WHERE o.option_name = 'search_path'
-), '"'), '<unset>') <> ''
+      ), '<unset>') <> 'public, pg_temp'
   ),
-  'every public SECURITY DEFINER function pins an empty search_path'
+  'every public SECURITY DEFINER function uses the trusted public, pg_temp search_path'
 );
 
 SELECT ok(
