@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(10);
 
 SELECT ok(
   EXISTS (
@@ -106,6 +106,12 @@ SELECT ok(
       AND p.proconfig @> ARRAY['search_path=""']
   ),
   'membership request RPC qualifies database objects and pins an empty search_path'
+);
+
+
+SELECT ok(
+  position('p_status IS NULL' IN pg_catalog.pg_get_functiondef('public.update_membership_request(uuid,text,text)'::regprocedure)) > 0,
+  'membership request RPC explicitly rejects NULL status values'
 );
 
 SELECT * FROM finish();
