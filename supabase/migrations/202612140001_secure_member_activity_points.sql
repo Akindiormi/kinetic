@@ -3,7 +3,7 @@
 drop policy if exists activity_events_self_insert on public.member_activity_events;
 
 revoke insert, update, delete on table public.member_activity_events
-  from anon, authenticated;
+  from public, anon, authenticated;
 
 create or replace function public.record_community_post_activity()
 returns trigger
