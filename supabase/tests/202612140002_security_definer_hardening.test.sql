@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(9);
 
 SELECT ok(
   NOT EXISTS (
@@ -31,11 +31,11 @@ SELECT ok(
     JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
       AND p.prosecdef
-      AND COALESCE((
+      AND COALESCE(pg_catalog.trim(both '"' from (
         SELECT o.option_value
         FROM pg_catalog.pg_options_to_table(p.proconfig) AS o
         WHERE o.option_name = 'search_path'
-      ), '<unset>') <> ''
+      )), '<unset>') <> ''
   ),
   'every public SECURITY DEFINER function pins an empty search_path'
 );
@@ -129,7 +129,6 @@ SELECT ok(
       'public.find_location_user_by_email(uuid,text)'::regprocedure,
       'public.remove_location_role(uuid)'::regprocedure,
       'public.update_public_lead_status(uuid,text)'::regprocedure,
-      'public.refresh_waitlist_offers()'::regprocedure,
       'public.accept_waitlist_offer(uuid)'::regprocedure,
       'public.decline_waitlist_offer(uuid)'::regprocedure,
       'public.mark_member_notification_read(uuid)'::regprocedure,
@@ -145,6 +144,15 @@ SELECT ok(
     )
   ),
   'every intended application RPC remains executable by authenticated users'
+);
+
+SELECT ok(
+  pg_catalog.has_function_privilege(
+    'service_role',
+    'public.refresh_waitlist_offers()',
+    'EXECUTE'
+  ),
+  'only the server role can execute the global waitlist refresh RPC'
 );
 
 SELECT * FROM finish();
