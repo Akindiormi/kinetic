@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(5);
+SELECT plan(6);
 
 SELECT ok(
   NOT EXISTS (
@@ -49,22 +49,64 @@ SELECT ok(
 );
 
 SELECT ok(
-  NOT pg_catalog.has_function_privilege(
-    'authenticated',
-    'public.record_community_post_activity()',
-    'EXECUTE'
-  )
-  AND NOT pg_catalog.has_function_privilege(
-    'authenticated',
-    'public.record_challenge_join_activity()',
-    'EXECUTE'
-  )
-  AND NOT pg_catalog.has_function_privilege(
-    'authenticated',
-    'public.notify_members_new_challenge()',
-    'EXECUTE'
+  NOT EXISTS (
+    SELECT 1
+    FROM unnest(ARRAY[
+      'public.handle_new_auth_user()'::regprocedure,
+      'public.offer_next_waitlist_member(uuid)'::regprocedure,
+      'public.create_waitlist_offer_notification()'::regprocedure,
+      'public.record_workout_activity()'::regprocedure,
+      'public.record_food_activity()'::regprocedure,
+      'public.notify_member_nutrition_assignment()'::regprocedure,
+      'public.notify_members_new_challenge()'::regprocedure,
+      'public.record_community_post_activity()'::regprocedure,
+      'public.record_challenge_join_activity()'::regprocedure
+    ]) AS internal_functions(function_oid)
+    WHERE pg_catalog.has_function_privilege(
+      'authenticated',
+      internal_functions.function_oid,
+      'EXECUTE'
+    )
   ),
-  'trigger-only security-definer functions are not exposed as RPCs'
+  'internal and trigger-only security-definer functions are not exposed as RPCs'
+);
+
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM unnest(ARRAY[
+      'public.assign_location_role(uuid,uuid,text)'::regprocedure,
+      'public.create_owner_location(text,text,text)'::regprocedure,
+      'public.book_class_session(uuid)'::regprocedure,
+      'public.cancel_class_booking(uuid)'::regprocedure,
+      'public.decide_class_booking(uuid,text)'::regprocedure,
+      'public.list_location_trainers(uuid)'::regprocedure,
+      'public.assign_session_coach(uuid,uuid)'::regprocedure,
+      'public.record_staff_checkin(uuid,text,text)'::regprocedure,
+      'public.assign_workout_to_member(uuid,text)'::regprocedure,
+      'public.update_membership_request(uuid,text,text)'::regprocedure,
+      'public.list_location_staff(uuid)'::regprocedure,
+      'public.assign_staff_task(uuid,uuid,timestamptz)'::regprocedure,
+      'public.list_location_role_assignments(uuid)'::regprocedure,
+      'public.find_location_user_by_email(uuid,text)'::regprocedure,
+      'public.remove_location_role(uuid)'::regprocedure,
+      'public.update_public_lead_status(uuid,text)'::regprocedure,
+      'public.refresh_waitlist_offers()'::regprocedure,
+      'public.accept_waitlist_offer(uuid)'::regprocedure,
+      'public.decline_waitlist_offer(uuid)'::regprocedure,
+      'public.mark_member_notification_read(uuid)'::regprocedure,
+      'public.mark_all_member_notifications_read()'::regprocedure,
+      'public.update_member_contact_details(uuid,uuid,text,text)'::regprocedure,
+      'public.list_trainer_members()'::regprocedure,
+      'public.assign_nutrition_plan_to_member(uuid,text,text)'::regprocedure
+    ]) AS rpc_functions(function_oid)
+    WHERE NOT pg_catalog.has_function_privilege(
+      'authenticated',
+      rpc_functions.function_oid,
+      'EXECUTE'
+    )
+  ),
+  'every intended application RPC remains executable by authenticated users'
 );
 
 SELECT * FROM finish();
