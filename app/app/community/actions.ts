@@ -10,7 +10,6 @@ export async function createCommunityPostAction(formData:FormData){
  const {supabase,user,locationId}=await memberContext();
  const {data:post,error}=await supabase.from("community_posts").insert({location_id:locationId,author_id:user.id,body}).select("id").single();
  if(error||!post)redirect("/app/community?result=error");
- await supabase.from("member_activity_events").insert({member_id:user.id,activity_type:"community_post",source_id:post.id,points:2});
  revalidatePath("/app/community");redirect("/app/community?result=posted");
 }
 
@@ -19,7 +18,6 @@ export async function joinChallengeAction(formData:FormData){
  const {supabase,user}=await memberContext();
  const {error}=await supabase.from("member_challenge_entries").insert({challenge_id:id,member_id:user.id});
  if(error&&!error.message.toLowerCase().includes("duplicate"))redirect("/app/community?result=join-error");
- await supabase.from("member_activity_events").upsert({member_id:user.id,activity_type:"challenge_joined",source_id:id,points:3},{onConflict:"member_id,activity_type,source_id",ignoreDuplicates:true});
  revalidatePath("/app/community");redirect("/app/community?result=joined");
 }
 
