@@ -26,3 +26,25 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+
+  database:
+    name: Local Supabase migrations and pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+      - name: Validate Supabase configuration
+        run: supabase config validate
+      - name: Start isolated local Supabase stack
+        run: supabase start
+      - name: Rebuild local database from the full migration chain
+        run: supabase db reset
+      - name: Run pgTAP database tests
+        run: supabase test db
+      - name: Lint local database
+        run: supabase db lint --level error
