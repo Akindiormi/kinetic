@@ -9,6 +9,7 @@ SELECT ok(
     LEFT JOIN pg_catalog.pg_namespace n ON n.oid = d.defaclnamespace
     CROSS JOIN LATERAL pg_catalog.aclexplode(d.defaclacl) AS privilege
     WHERE d.defaclobjtype = 'f'
+      AND d.defaclrole = (SELECT r.oid FROM pg_catalog.pg_roles r WHERE r.rolname = current_user)
       AND (d.defaclnamespace = 0 OR n.nspname = 'public')
       AND privilege.privilege_type = 'EXECUTE'
       AND (
