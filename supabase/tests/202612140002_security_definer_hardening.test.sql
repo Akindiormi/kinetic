@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(10);
 
 SELECT ok(
   NOT EXISTS (
@@ -22,6 +22,12 @@ SELECT ok(
       )
   ),
   'default function privileges do not grant API execution'
+);
+
+SELECT ok(
+  NOT pg_catalog.has_schema_privilege('anon', 'public', 'CREATE')
+  AND NOT pg_catalog.has_schema_privilege('authenticated', 'public', 'CREATE'),
+  'API roles cannot create objects in public ahead of pg_temp in the trusted search_path'
 );
 
 SELECT ok(
