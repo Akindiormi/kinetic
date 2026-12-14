@@ -34,6 +34,18 @@ Do not run `supabase db push` until the target project has been identified and b
 
 After the migration chain is consistent, start a disposable/local Supabase stack, reset it from the reconciled migrations, and run `supabase test db`. Retain the complete output and resolve failures before staging. The migration suite now includes the waitlist RPC security test and migration-collision convergence test.
 
-## Current limitation
+## Live project verification — 14 December 2026
 
-The repository connection can inspect GitHub, but no linked Supabase database session is available in this workflow. Therefore no remote migration ledger, backup, SQL execution or pgTAP result is claimed here.
+The connected KINETIC Supabase project is reachable and reports `ACTIVE_HEALTHY`. Read-only inspection found:
+
+- `list_migrations` returned no migration records; the `supabase_migrations` schema/table is absent.
+- The database is not empty: it has 18 public tables and 30 public RLS policies.
+- RLS is enabled on all 18 public tables.
+- The live schema does not currently contain `waitlist_entries.offered_at`, `waitlist_entries.offer_expires_at`, `public.stripe_connected_accounts`, or `public.payment_webhook_events`.
+- `public.payments.provider_account_id` is absent.
+- The waitlist RPC functions expected by migration `202612140013` are absent.
+- Supabase security/performance checks report broad execute grants on three SECURITY DEFINER functions, disabled leaked-password protection, RLS init-plan warnings, multiple permissive policies, and unindexed foreign keys.
+
+This is a live schema/history mismatch, not a clean migration baseline. In particular, do not apply migrations `202612140013` or `202612140014` directly to this database: their required objects are not present in the inspected schema. The project environment (development, staging, or production) has not yet been confirmed, and no backup has been verified.
+
+No remote DDL, migration repair, data change, or pgTAP execution was performed during this inspection. Before any database mutation, identify the environment, obtain/verify a backup, and establish a baseline by comparing the full local migration chain against the live catalog. Do not infer migration history from existing table names alone.
