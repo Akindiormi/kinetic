@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT ok(
   EXISTS (
@@ -112,6 +112,26 @@ SELECT ok(
 SELECT ok(
   position('p_status IS NULL' IN pg_catalog.pg_get_functiondef('public.update_membership_request(uuid,text,text)'::regprocedure)) > 0,
   'membership request RPC explicitly rejects NULL status values'
+);
+
+
+SELECT ok(
+  (
+    SELECT p.prosecdef
+    FROM pg_catalog.pg_proc p
+    WHERE p.oid = 'public.update_membership_request(uuid,text,text)'::regprocedure
+  )
+  AND NOT pg_catalog.has_function_privilege(
+    'anon',
+    'public.update_membership_request(uuid,text,text)',
+    'EXECUTE'
+  )
+  AND pg_catalog.has_function_privilege(
+    'authenticated',
+    'public.update_membership_request(uuid,text,text)',
+    'EXECUTE'
+  ),
+  'membership request RPC is SECURITY DEFINER and executable only by authenticated API users'
 );
 
 SELECT * FROM finish();
