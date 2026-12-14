@@ -48,7 +48,7 @@ SELECT ok(
       AND c.relname = 'trainer_questions'
       AND p.polname = 'trainer_questions_member_create'
       AND pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%ra.location_id = trainer_questions.location_id%'
-      AND pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid) NOT LIKE '%IS NULL%'
+      AND lower(pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid)) NOT LIKE '%is null%'
   ),
   'member support requests require explicit location assignment'
 );
@@ -63,7 +63,7 @@ SELECT ok(
       AND c.relname = 'fitness_tutorials'
       AND p.polname = 'fitness_tutorials_read_published_or_team'
       AND pg_catalog.pg_get_expr(p.polqual, p.polrelid) LIKE '%ra.location_id = fitness_tutorials.location_id%'
-      AND pg_catalog.pg_get_expr(p.polqual, p.polrelid) NOT LIKE '%IS NULL%'
+      AND lower(pg_catalog.pg_get_expr(p.polqual, p.polrelid)) NOT LIKE '%is null%'
   ),
   'published tutorials require explicit location assignment'
 );
@@ -78,7 +78,7 @@ SELECT ok(
       AND c.relname = 'member_challenges'
       AND p.polname = 'challenges_published_read'
       AND pg_catalog.pg_get_expr(p.polqual, p.polrelid) LIKE '%ra.location_id = member_challenges.location_id%'
-      AND pg_catalog.pg_get_expr(p.polqual, p.polrelid) NOT LIKE '%IS NULL%'
+      AND lower(pg_catalog.pg_get_expr(p.polqual, p.polrelid)) NOT LIKE '%is null%'
   ),
   'published challenges require explicit location assignment'
 );
@@ -93,7 +93,7 @@ SELECT ok(
       AND c.relname = 'member_challenge_entries'
       AND p.polname = 'challenge_entries_self_join'
       AND pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%ra.location_id = c.location_id%'
-      AND pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid) NOT LIKE '%IS NULL%'
+      AND lower(pg_catalog.pg_get_expr(p.polwithcheck, p.polrelid)) NOT LIKE '%is null%'
   ),
   'challenge joining requires explicit location assignment'
 );
@@ -104,7 +104,7 @@ SELECT ok(
     IN pg_catalog.pg_get_functiondef('public.record_staff_checkin(uuid,text,text)'::regprocedure)
   ) > 0
   AND position(
-    'location_id is null'
+    'ra.location_id is null'
     IN lower(pg_catalog.pg_get_functiondef('public.record_staff_checkin(uuid,text,text)'::regprocedure))
   ) = 0,
   'staff check-in only recognizes members explicitly assigned to the location'
@@ -116,7 +116,7 @@ SELECT ok(
     IN pg_catalog.pg_get_functiondef('public.assign_workout_to_member(uuid,text)'::regprocedure)
   ) > 0
   AND position(
-    'location_id is null'
+    'ra.location_id is null'
     IN lower(pg_catalog.pg_get_functiondef('public.assign_workout_to_member(uuid,text)'::regprocedure))
   ) = 0,
   'workout assignment requires explicit member location assignment'
@@ -128,7 +128,7 @@ SELECT ok(
     IN pg_catalog.pg_get_functiondef('public.assign_nutrition_plan_to_member(uuid,text,text)'::regprocedure)
   ) > 0
   AND position(
-    'location_id is null'
+    'ra.location_id is null'
     IN lower(pg_catalog.pg_get_functiondef('public.assign_nutrition_plan_to_member(uuid,text,text)'::regprocedure))
   ) = 0,
   'nutrition assignment requires explicit member location assignment'
