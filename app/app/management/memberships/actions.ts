@@ -14,7 +14,7 @@ export async function createMembershipPlanAction(formData:FormData) {
   const price=priceMatch?Number(priceMatch[1])*100+Number((priceMatch[2]??"").padEnd(2,"0")):NaN;
   const currency=String(formData.get("currency")??"USD").toUpperCase();
   const interval=String(formData.get("billing_interval")??"month");
-  if(!locationId||name.length<2||name.length>100||!Number.isSafeInteger(price)||price<0||price>10000000000||! /^[A-Z]{3}$/.test(currency)||!["day","week","month","year","one_time"].includes(interval)) {
+  if(!locationId||name.length<2||name.length>100||!Number.isSafeInteger(price)||price<0||price>2147483647||! /^[A-Z]{3}$/.test(currency)||!["day","week","month","year","one_time"].includes(interval)) {
     redirect("/app/management/memberships?result=invalid");
   }
   const {user,roles}=await getCurrentUserRoles();
