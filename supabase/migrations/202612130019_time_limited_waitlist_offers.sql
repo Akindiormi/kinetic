@@ -327,7 +327,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_booking public.bookings%rowtype;
   v_location_id uuid;
@@ -378,7 +378,7 @@ begin
     'waitlist_offer_created', v_next_user_id is not null
   );
 end;
-$;
+$$;
 
 revoke all on function public.offer_next_waitlist_member(uuid) from public;
 revoke all on function public.refresh_waitlist_offers() from public;
