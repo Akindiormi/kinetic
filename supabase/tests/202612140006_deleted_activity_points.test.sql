@@ -62,11 +62,11 @@ SELECT ok(
         'remove_community_post_activity',
         'remove_challenge_join_activity'
       )
-      AND COALESCE(pg_catalog.trim(both '"' from (
-        SELECT o.option_value
+      AND COALESCE(pg_catalog.btrim((
+SELECT o.option_value
         FROM pg_catalog.pg_options_to_table(p.proconfig) AS o
         WHERE o.option_name = 'search_path'
-      )), '<unset>') <> ''
+), '"'), '<unset>') <> ''
   ),
   'activity cleanup trigger functions pin an empty search_path'
 );
