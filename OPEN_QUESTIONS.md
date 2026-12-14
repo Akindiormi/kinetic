@@ -62,3 +62,5 @@ For each proposed feature, the owner can choose: **Keep, Modify, Remove, Add, Pr
 - [ ] Are activity points purely motivational, or can they be redeemed for discounts, prizes, membership credit or other value?
 - [ ] Which self-reported activities earn points (food logs, workout sessions, community posts), and should there be daily limits, cooldowns, trainer verification or moderation before points count?
 - [ ] What happens to points if a workout assignment is paused, a post is removed, or an activity is reported as fraudulent?
+
+- [ ] Confirm whether a member may belong to multiple gym locations and who can create/remove those assignments. Until this is decided, location-specific member data should require an explicit location assignment; the global placeholder member role must not grant cross-gym access.
