@@ -508,3 +508,12 @@ This dated snapshot is the current working record. Earlier sections contain hist
 - [x] Removed the former-assigner read shortcut so a trainer who loses location access does not retain assignment visibility.
 - [x] Added migration `202612140005_lock_workout_assignment_writes.sql` and pgTAP privilege regression tests.
 - [ ] Run migrations 041–044 and pgTAP tests on a disposable Supabase project after reconciling migration history.
+
+
+### Explicit member location isolation — 2026-12-14
+- [x] Changed the role helper so a global placeholder `member` role does not confer membership at every location; global owner/staff roles remain supported.
+- [x] Scoped published workout plans, nutrition plans, tutorials, challenges, tutorial progress/favorites and trainer questions to explicit member-location assignments.
+- [x] Updated check-in, workout assignment, nutrition assignment and challenge notifications to require an explicit member assignment at the relevant gym.
+- [x] Added pgTAP regression checks for the member-location policies and RPCs.
+- [ ] Confirm the owner-approved member-to-gym association workflow before rollout; the current app already requires an explicit location assignment for community access.
+- [ ] Run migrations 041–045 and pgTAP tests on a disposable Supabase project after resolving the duplicate migration version.
