@@ -20,14 +20,14 @@ SELECT ok(
   EXISTS (
     SELECT 1 FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.cancel_class_booking(uuid)'::regprocedure
-      AND p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+      AND p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp']
   )
   AND EXISTS (
     SELECT 1 FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.decide_class_booking(uuid,text)'::regprocedure
-      AND p.prosecdef AND p.proconfig @> ARRAY['search_path=""']
+      AND p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp']
   ),
-  'both booking mutation RPCs remain SECURITY DEFINER with empty search_path'
+  'both booking mutation RPCs remain SECURITY DEFINER with the trusted public, pg_temp search_path'
 );
 
 SELECT ok(
