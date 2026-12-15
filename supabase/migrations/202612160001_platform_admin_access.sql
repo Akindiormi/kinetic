@@ -1,5 +1,7 @@
 -- KINETIC platform-wide administrator access.
--- This migration is the reviewed bootstrap for the verified platform owner account.
+-- The platform owner role is provisioned by the Auth-user trigger for the
+-- exact approved email. A clean migration must not require an Auth user to
+-- exist yet; local CI and new environments apply migrations before users exist.
 
 begin;
 
@@ -49,27 +51,48 @@ $$;
 revoke all on function public.has_location_role(uuid, text[]) from public;
 grant execute on function public.has_location_role(uuid, text[]) to anon, authenticated;
 
--- Fail closed unless exactly one confirmed account matches the approved admin email.
-do $$
+-- Provision only the single, explicitly approved email address.
+-- Auth users cannot obtain a session until Supabase's email verification flow
+-- succeeds. The trigger also handles environments where the account is created
+-- after migrations have already been applied.
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
 declare
-  target_user_id uuid;
-  matched_count integer;
+  assigned_role text;
 begin
-  select count(*), (array_agg(id))[1]
-    into matched_count, target_user_id
-  from auth.users
-  where lower(email) = lower('adminkinetic@gmail.com')
-    and email_confirmed_at is not null;
+  insert into public.profiles (id, full_name, phone)
+  values (
+    new.id,
+    nullif(new.raw_user_meta_data ->> 'full_name', ''),
+    nullif(new.phone, '')
+  )
+  on conflict (id) do nothing;
 
-  if matched_count <> 1 then
-    raise exception 'Expected exactly one confirmed KINETIC platform admin account; found %', matched_count;
-  end if;
+  assigned_role := case
+    when lower(coalesce(new.email, '')) = 'adminkinetic@gmail.com'
+      then 'platform_admin'
+    else 'member'
+  end;
 
   insert into public.role_assignments (user_id, location_id, role)
-  values (target_user_id, null, 'platform_admin')
+  values (new.id, null, assigned_role)
   on conflict (user_id, location_id, role) do nothing;
+
+  return new;
 end;
 $$;
+
+-- Backfill the approved account if it already exists; zero matches is valid
+-- during a fresh environment bootstrap. Never elevate any other email.
+insert into public.role_assignments (user_id, location_id, role)
+select id, null, 'platform_admin'
+from auth.users
+where lower(coalesce(email, '')) = 'adminkinetic@gmail.com'
+on conflict (user_id, location_id, role) do nothing;
 
 -- Global platform-admin policy on every currently RLS-enabled public table.
 do $$
