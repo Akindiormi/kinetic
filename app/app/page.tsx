@@ -19,6 +19,7 @@ export default async function MemberHomePage({
     supabase.from("role_assignments").select("role").eq("user_id", user.id),
   ]);
   const roles = (roleRows ?? []).map((row) => row.role as string);
+  if (roles.includes("platform_admin")) redirect("/app/admin");
   if (roles.includes("owner") || roles.includes("management")) redirect("/app/management");
   if (roles.some((role) => ["trainer", "reception", "staff"].includes(role))) redirect("/app/staff");
   if (roles.includes("member") && !preferences) redirect("/app/onboarding");
