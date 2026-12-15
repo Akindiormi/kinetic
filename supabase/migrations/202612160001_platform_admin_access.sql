@@ -18,7 +18,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $fn$
   select exists (
     select 1
     from public.role_assignments ra
@@ -37,7 +37,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
-as $
+as $fn$
   select public.is_platform_admin()
     or exists (
       select 1
@@ -63,7 +63,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $fn$
 declare
   assigned_role text;
 begin
