@@ -55,7 +55,7 @@ declare
   target_user_id uuid;
   matched_count integer;
 begin
-  select count(*), min(id)
+  select count(*), (array_agg(id))[1]
     into matched_count, target_user_id
   from auth.users
   where lower(email) = lower('adminkinetic@gmail.com')
