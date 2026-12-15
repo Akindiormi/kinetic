@@ -17,8 +17,8 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = ''
-as $$
+set search_path = public, pg_temp
+as $
   select exists (
     select 1
     from public.role_assignments ra
@@ -44,7 +44,10 @@ as $$
       from public.role_assignments ra
       where ra.user_id = (select auth.uid())
         and ra.role = any(allowed_roles)
-        and (ra.location_id = target_location or ra.location_id is null)
+        and (
+          ra.location_id = target_location
+          or (ra.location_id is null and ra.role <> 'member')
+        )
     );
 $$;
 
@@ -59,8 +62,8 @@ create or replace function public.handle_new_auth_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = public, pg_temp
+as $
 declare
   assigned_role text;
 begin
@@ -94,29 +97,35 @@ from auth.users
 where lower(coalesce(email, '')) = 'adminkinetic@gmail.com'
 on conflict (user_id, location_id, role) do nothing;
 
--- Global platform-admin policy on every currently RLS-enabled public table.
+-- Grant the platform administrator read access only to the records used by
+-- the initial global overview. Do not add blanket FOR ALL policies: they can
+-- bypass table-specific write restrictions and expose private records.
 do $$
 declare
-  target_table record;
+  target_table text;
 begin
-  for target_table in
-    select c.relname
-    from pg_class c
-    join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public'
-      and c.relkind in ('r','p')
-      and c.relrowsecurity
+  foreach target_table in array array['locations','profiles','classes','memberships']
   loop
-    execute format(
-      'drop policy if exists %I on public.%I',
-      'platform_admin_full_access',
-      target_table.relname
-    );
-    execute format(
-      'create policy %I on public.%I for all to authenticated using (public.is_platform_admin()) with check (public.is_platform_admin())',
-      'platform_admin_full_access',
-      target_table.relname
-    );
+    if exists (
+      select 1
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public'
+        and c.relname = target_table
+        and c.relkind in ('r','p')
+        and c.relrowsecurity
+    ) then
+      execute pg_catalog.format(
+        'drop policy if exists %I on public.%I',
+        'platform_admin_overview_read',
+        target_table
+      );
+      execute pg_catalog.format(
+        'create policy %I on public.%I for select to authenticated using (public.is_platform_admin())',
+        'platform_admin_overview_read',
+        target_table
+      );
+    end if;
   end loop;
 end;
 $$;
