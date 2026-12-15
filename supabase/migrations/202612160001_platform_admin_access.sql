@@ -36,8 +36,8 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = ''
-as $$
+set search_path = public, pg_temp
+as $
   select public.is_platform_admin()
     or exists (
       select 1
