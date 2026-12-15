@@ -26,7 +26,7 @@ as $
       and ra.role = 'platform_admin'
       and ra.location_id is null
   );
-$$;
+$fn$;
 
 revoke all on function public.is_platform_admin() from public, anon;
 grant execute on function public.is_platform_admin() to authenticated;
@@ -49,7 +49,7 @@ as $
           or (ra.location_id is null and ra.role <> 'member')
         )
     );
-$$;
+$fn$;
 
 revoke all on function public.has_location_role(uuid, text[]) from public;
 grant execute on function public.has_location_role(uuid, text[]) to anon, authenticated;
@@ -87,7 +87,7 @@ begin
 
   return new;
 end;
-$$;
+$fn$;
 
 -- Backfill the approved account if it already exists; zero matches is valid
 -- during a fresh environment bootstrap. Never elevate any other email.
@@ -100,7 +100,7 @@ on conflict (user_id, location_id, role) do nothing;
 -- Grant the platform administrator read access only to the records used by
 -- the initial global overview. Do not add blanket FOR ALL policies: they can
 -- bypass table-specific write restrictions and expose private records.
-do $$
+do $fn$
 declare
   target_table text;
 begin
@@ -128,6 +128,6 @@ begin
     end if;
   end loop;
 end;
-$$;
+$fn$;
 
 commit;
