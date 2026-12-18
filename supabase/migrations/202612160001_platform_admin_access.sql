@@ -76,7 +76,7 @@ begin
   on conflict (id) do nothing;
 
   assigned_role := case
-    when lower(coalesce(new.email, '')) = 'adminkinetic@gmail.com'
+    when lower(coalesce(new.email, '')) = 'adminkinetic001@gmail.com'
       then 'platform_admin'
     else 'member'
   end;
@@ -94,7 +94,7 @@ $fn$;
 insert into public.role_assignments (user_id, location_id, role)
 select id, null, 'platform_admin'
 from auth.users
-where lower(coalesce(email, '')) = 'adminkinetic@gmail.com'
+where lower(coalesce(email, '')) = 'adminkinetic001@gmail.com'
 on conflict (user_id, location_id, role) do nothing;
 
 -- Grant the platform administrator read access only to the records used by
