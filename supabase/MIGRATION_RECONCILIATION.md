@@ -59,7 +59,7 @@ Read-only re-check of the confirmed KINETIC production project (tgwxjbjpepstxmvc
 - 18 public tables and 30 public RLS policies are present.
 - role_assignments currently contains 3 member assignments and 1 owner assignment; no platform administrator assignment exists.
 - The role assignment table has a unique constraint on (user_id, location_id, role).
-- The public schema has zero non-internal triggers. The handle_new_auth_user() function exists, but there is no active user-creation trigger in the public schema.
+- There are zero non-internal triggers attached to public tables. The expected on_auth_user_created_kinetic trigger is present on auth.users and invokes public.handle_new_auth_user(). The current function creates a profile and default member assignment; the platform-admin migration updates this function to grant the platform_admin role only to the approved email.
 - The migration ledger still returns zero records.
 - No backup or restore has been verified. The connected Supabase tools do not provide a backup/export operation.
 - No production DDL, DML, migration repair, or role elevation was performed.
@@ -77,3 +77,8 @@ The platform-admin PR (#1) remains open and draft. Its latest CI run #544 passed
 5. A separate staging project is required to test the migration against a hosted Supabase environment. Confirm organization/project capacity and any quoted cost before creating it.
 6. Keep Vercel preview disconnected from production data. Configure preview only after a separate staging project exists.
 7. Do not merge the platform-admin PR or promote the preview to production until staging migration, login/RLS tests, and the production backup/restore gate are complete.
+
+
+### Approved platform administrator account check — 18 December 2026
+
+A read-only query confirmed exactly one Auth account matches the approved platform administrator email. Its email is confirmed, it currently has only the member role, and it does not yet have the platform_admin role. No role change was made. The existing auth.users trigger is present and invokes public.handle_new_auth_user(); preserve this trigger and review the migration's replacement function plus backfill together before applying anything.
