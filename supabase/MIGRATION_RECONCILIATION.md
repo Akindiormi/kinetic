@@ -96,8 +96,9 @@ The owner subsequently authorized the production platform-admin setup. The produ
 - Its Auth user ID is `e999be96-f935-4486-8484-3aa6d695de94`.
 - A production query confirmed exactly one global `platform_admin` assignment for this user (`location_id IS NULL`) and no remaining ordinary `member` assignment for that user.
 - The production role constraint, `public.is_platform_admin()`, `public.has_location_role()`, and `public.handle_new_auth_user()` were updated. Read policies for the initial overview were added on the applicable existing tables where RLS is enabled.
-- These changes were applied directly through the connected Supabase database tools. They were not recorded as a verified migration-ledger entry.
-- The production migration ledger was previously observed to be absent/empty. No migration-history repair has been performed and no backup/restore has been verified.
+- The production migration ledger is present and contains two entries matching the platform-admin migrations by name: `202612160001_platform_admin_access` and `202612180001_update_platform_admin_email` (recorded with generated ledger versions `20261219090329` and `20261219090335`). The stored SQL statements were inspected and correspond to the two repository migrations in intent.
+- The live role constraint, authorization function definitions, Auth trigger function, and overview read policies were queried. Their definitions align with the intended platform-admin implementation. The approved account's global assignment was previously verified.
+- This corrects the earlier assumption that the production migration ledger was empty. No migration repair or replay is required based on the current evidence. No backup/restore has been verified.
 
 ### Repository and staging state
 
@@ -108,13 +109,12 @@ The owner subsequently authorized the production platform-admin setup. The produ
 
 ### Release decision — do not merge yet
 
-The production schema and role were changed manually, while the repository migration history is not reconciled. Do not run the full migration chain against production, do not run `supabase migration repair`, and do not merge/promote this PR solely on the basis of a green isolated CI run.
+The production migration ledger now appears reconciled for the two platform-admin migrations: both expected named entries exist, and the stored SQL and live definitions have been inspected. Do not run the migrations again or use `supabase migration repair`. A restorable backup and authenticated staging test are still release gates.
 
 Before production release:
-1. Obtain and verify a restorable production backup.
-2. Compare the exact live definitions of the role constraint, functions, policies, and role assignment against both feature-branch migrations.
-3. Produce an evidence-backed baseline/history reconciliation plan that does not replay already-applied DDL or mark unverified migrations as applied.
-4. Validate that plan on the separate staging project and run authenticated admin/RLS tests.
-5. Recheck Vercel Production environment variables and deploy only after the database release gate is satisfied.
+1. Verify whether a restorable production backup is available; the connected Supabase tools do not expose backup creation or restore verification.
+2. Confirm the platform-admin ledger entries and live definitions before release; current read-only evidence shows both named migrations present and matching.
+3. Create a staging test account and run authenticated admin/RLS tests; staging currently has no Auth users.
+4. Recheck Vercel Production environment variables and deploy only after backup and authenticated staging gates are satisfied.
 
 Until these gates pass, keep the PR open as Draft and keep production database operations read-only.
