@@ -82,3 +82,39 @@ The platform-admin PR (#1) remains open and draft. Its latest CI run #544 passed
 ### Approved platform administrator account check — 18 December 2026
 
 A read-only query confirmed exactly one Auth account matches the approved platform administrator email. Its email is confirmed, it currently has only the member role, and it does not yet have the platform_admin role. No role change was made. The existing auth.users trigger is present and invokes public.handle_new_auth_user(); preserve this trigger and review the migration's replacement function plus backfill together before applying anything.
+
+
+## Correction and current production state — 20 December 2026
+
+This section supersedes the older 18 December platform-administrator status statements above where they conflict.
+
+### Verified production changes made after the earlier read-only inspection
+
+The owner subsequently authorized the production platform-admin setup. The production project is `tgwxjbjpepstxmvcxycx`.
+
+- The approved Auth account `adminkinetic001@gmail.com` exists and is verified.
+- Its Auth user ID is `e999be96-f935-4486-8484-3aa6d695de94`.
+- A production query confirmed exactly one global `platform_admin` assignment for this user (`location_id IS NULL`) and no remaining ordinary `member` assignment for that user.
+- The production role constraint, `public.is_platform_admin()`, `public.has_location_role()`, and `public.handle_new_auth_user()` were updated. Read policies for the initial overview were added on the applicable existing tables where RLS is enabled.
+- These changes were applied directly through the connected Supabase database tools. They were not recorded as a verified migration-ledger entry.
+- The production migration ledger was previously observed to be absent/empty. No migration-history repair has been performed and no backup/restore has been verified.
+
+### Repository and staging state
+
+- The feature branch contains `202612160001_platform_admin_access.sql` and `202612180001_update_platform_admin_email.sql`. The approved email in the current migration is `adminkinetic001@gmail.com`; older PR text referring to `adminkinetic@gmail.com` is stale.
+- The separate staging project is `luwwvnnasrtcvbzaujrp`; the branch's migration chain was applied there and the platform-admin function is present. Staging has no Auth users, so an end-to-end admin login has not been verified there.
+- GitHub CI for commit `b665b4775a4527c3f3172354bc79364b36c54e0c` completed successfully for quality checks and isolated local Supabase migration/pgTAP/database-lint checks.
+- Vercel's feature-branch Preview build is Ready, but that does not prove Production deployment or live admin route functionality. The Vercel deployment API previously returned 403 for deployment inspection/creation.
+
+### Release decision — do not merge yet
+
+The production schema and role were changed manually, while the repository migration history is not reconciled. Do not run the full migration chain against production, do not run `supabase migration repair`, and do not merge/promote this PR solely on the basis of a green isolated CI run.
+
+Before production release:
+1. Obtain and verify a restorable production backup.
+2. Compare the exact live definitions of the role constraint, functions, policies, and role assignment against both feature-branch migrations.
+3. Produce an evidence-backed baseline/history reconciliation plan that does not replay already-applied DDL or mark unverified migrations as applied.
+4. Validate that plan on the separate staging project and run authenticated admin/RLS tests.
+5. Recheck Vercel Production environment variables and deploy only after the database release gate is satisfied.
+
+Until these gates pass, keep the PR open as Draft and keep production database operations read-only.
