@@ -47,8 +47,8 @@ export default async function ClassManagementPage({
 
   return (
     <main className="min-h-screen bg-[#f3f2ef]">
-      <header className="border-b border-black/10 bg-[#faf9f7]">
-        <div className="container-wide flex h-20 items-center justify-between">
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-[#faf9f7]/90 backdrop-blur-xl">
+        <div className="container-wide flex h-[72px] items-center justify-between">
           <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
           <span className="section-label rounded-full bg-[#161616] px-4 py-2 text-white">OWNER WORKSPACE</span>
         </div>
@@ -63,7 +63,7 @@ export default async function ClassManagementPage({
         {params.result && resultMessages[params.result] && <p role="status" className="mt-5 rounded-2xl bg-white p-4 text-sm">{resultMessages[params.result]}</p>}
         <div className="mt-6"><Link href="/app/management/classes/policies" className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-3 text-xs font-bold">MANAGE BOOKING POLICIES <ArrowLeft size={14}/></Link></div>
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
-          <section className="rounded-[26px] bg-white p-6 md:p-8">
+          <section className="rounded-[26px] border border-black/[0.04] bg-white p-6 shadow-[0_8px_28px_rgba(22,22,22,.035)] md:p-8">
             <div className="flex items-center gap-3"><Plus className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">CLASS LIBRARY</p><h2 className="display-font mt-1 text-2xl font-black">CREATE A CLASS</h2></div></div>
             <form action={createClassAction} className="mt-6 grid gap-4">
               <label className="text-xs font-bold">LOCATION<select name="location_id" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm">{(locations ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
@@ -80,7 +80,7 @@ export default async function ClassManagementPage({
               </div>
             </div>
           </section>
-          <section className="rounded-[26px] bg-white p-6 md:p-8">
+          <section className="rounded-[26px] border border-black/[0.04] bg-white p-6 shadow-[0_8px_28px_rgba(22,22,22,.035)] md:p-8">
             <div className="flex items-center gap-3"><CalendarPlus className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">PUBLISH THE SCHEDULE</p><h2 className="display-font mt-1 text-2xl font-black">SCHEDULE SESSION</h2></div></div>
             <form action={createSessionAction} className="mt-6 grid gap-4">
               <label className="text-xs font-bold">CLASS TYPE<select name="class_id" required className="mt-2 w-full rounded-2xl border border-black/15 bg-[#faf9f7] px-4 py-3.5 text-sm">{classes.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
