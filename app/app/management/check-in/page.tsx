@@ -17,7 +17,7 @@ export default async function CheckInSettingsPage({searchParams}:{searchParams:P
   ]);
   const notice=params.result==="saved"?"Check-in policy saved.":params.result==="error"?"We could not save the policy. Check your owner access and database setup.":params.result==="invalid"?"Enable at least one method or turn check-in off.":null;
   return <main className="min-h-screen bg-[#f3f2ef]">
-    <header className="border-b border-black/10 bg-[#faf9f7]"><div className="container-wide flex h-20 items-center justify-between"><Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><span className="section-label text-black/45">OWNER WORKSPACE</span></div></header>
+    <header className="sticky top-0 z-30 border-b border-black/10 bg-[#faf9f7]/90 backdrop-blur-xl"><div className="container-wide flex h-[72px] items-center justify-between"><Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link><span className="section-label text-black/45">OWNER WORKSPACE</span></div></header>
     <div className="container-wide py-9 md:py-12">
       <Link href="/app/management" className="inline-flex items-center gap-2 text-xs font-bold text-black/50"><ArrowLeft size={14}/> MANAGEMENT HOME</Link>
       <section className="mt-7 rounded-[30px] bg-[#161616] p-7 text-white md:p-10"><p className="section-label text-[#ee7640]">OWNER CONTROLS</p><h1 className="display-font mt-3 text-4xl font-black tracking-[-.08em] md:text-6xl">CHECK-IN<br/>RULES<span className="text-[#ee7640]">.</span></h1><p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Choose which front-desk attendance methods are available at each location. Check-in is off until the owner enables it.</p></section>
@@ -26,7 +26,7 @@ export default async function CheckInSettingsPage({searchParams}:{searchParams:P
         const policy=(policies??[]).find(p=>p.location_id===location.id);
         const config=(policy?.configuration??{}) as {enabled_methods?:string[]};
         const methods=config.enabled_methods??["staff_search","manual"];
-        return <section key={location.id} className="rounded-[26px] bg-white p-6 md:p-8">
+        return <section key={location.id} className="rounded-[26px] border border-black/[0.04] bg-white p-6 shadow-[0_8px_28px_rgba(22,22,22,.035)] md:p-8">
           <div className="flex items-center gap-3"><Settings2 className="text-[#ee7640]"/><div><p className="section-label text-[#ee7640]">LOCATION POLICY</p><h2 className="display-font mt-1 text-2xl font-black">{location.name}</h2></div></div>
           <form action={saveCheckInPolicyAction} className="mt-6 grid gap-4">
             <input type="hidden" name="location_id" value={location.id}/>
@@ -37,7 +37,7 @@ export default async function CheckInSettingsPage({searchParams}:{searchParams:P
             <button className="orange-button pill px-6 py-4 text-xs font-extrabold sm:w-fit">SAVE CHECK-IN POLICY</button>
           </form>
         </section>;
-      })}{!locations?.length&&<p className="rounded-[24px] bg-white p-7 text-sm text-black/50">Create an active location before configuring check-in.</p>}</div>
+      })}{!locations?.length&&<p className="rounded-[24px] border border-black/[0.04] bg-white p-7 shadow-[0_8px_28px_rgba(22,22,22,.035)] text-sm text-black/50">Create an active location before configuring check-in.</p>}</div>
     </div>
   </main>;
 }
