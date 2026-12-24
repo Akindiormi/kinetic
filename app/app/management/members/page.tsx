@@ -73,8 +73,8 @@ export default async function MemberDirectoryPage({ searchParams }: { searchPara
 
   return (
     <main className="min-h-screen bg-[#f3f2ef]">
-      <header className="border-b border-black/10 bg-[#faf9f7]">
-        <div className="container-wide flex h-20 items-center justify-between">
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-[#faf9f7]/90 backdrop-blur-xl">
+        <div className="container-wide flex h-[72px] items-center justify-between">
           <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
           <span className="section-label text-black/45">MEMBER MANAGEMENT</span>
         </div>
@@ -86,7 +86,7 @@ export default async function MemberDirectoryPage({ searchParams }: { searchPara
           <h1 className="display-font mt-3 text-4xl font-black tracking-[-.08em] md:text-5xl">MEMBER<br/>DIRECTORY<span className="text-[#ee7640]">.</span></h1>
           <p className="mt-4 max-w-xl text-sm leading-7 text-white/55">Find members, review their membership status and keep gym operations organised by location.</p>
         </section>
-        <section className="mt-7 rounded-[24px] bg-white p-5 md:p-7">
+        <section className="mt-7 rounded-[24px] border border-black/[0.04] bg-white p-5 shadow-[0_8px_28px_rgba(22,22,22,.035)] md:p-7">
           <form method="get" className="grid gap-3 md:grid-cols-[1fr_1.4fr_auto]">
             <label className="text-xs font-bold">GYM LOCATION
               <select name="location" defaultValue={selectedLocation ?? ""} className="mt-2 w-full rounded-xl border border-black/10 bg-[#faf9f7] px-3 py-3 text-sm">
@@ -122,7 +122,7 @@ export default async function MemberDirectoryPage({ searchParams }: { searchPara
             ))}
           </div>
         ) : (
-          <div className="mt-5 rounded-[22px] bg-white p-9 text-center"><Users className="mx-auto text-[#ee7640]" size={28}/><h3 className="mt-4 font-bold">No matching members</h3><p className="mt-2 text-sm text-black/45">Try another search or check whether members have been assigned to this location.</p></div>
+          <div className="mt-5 rounded-[22px] border border-black/[0.04] bg-white p-9 shadow-[0_8px_28px_rgba(22,22,22,.035)] text-center"><Users className="mx-auto text-[#ee7640]" size={28}/><h3 className="mt-4 font-bold">No matching members</h3><p className="mt-2 text-sm text-black/45">Try another search or check whether members have been assigned to this location.</p></div>
         )}
         <p className="mt-5 flex items-center gap-2 text-xs text-black/40"><CreditCard size={14}/> This first release is read-only. Membership changes and member invitations will be added as separately permissioned workflows.</p>
       </div>
