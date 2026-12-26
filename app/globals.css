@@ -30,3 +30,30 @@ body {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Readability: brand colours, stronger contrast */
+.orange-button, .bg-\[\#ee7640\].text-white { color: var(--ink); }
+[class*="text-black/3"], [class*="text-black/4"], [class*="text-black/50"] { color: rgb(22 22 22 / .64); }
+[class*="text-white/3"], [class*="text-white/40"] { color: rgb(255 255 255 / .6); }
+:is(.section-label, .text-xs, .text-sm, .text-\[10px\], .text-\[11px\]).text-\[\#ee7640\] { color: var(--ink); }
+.bg-\[\#161616\] :is(.section-label, .text-xs, .text-sm, .text-\[10px\], .text-\[11px\]).text-\[\#ee7640\] { color: var(--orange); }
+
+/* iPhone: 44px tap areas */
+button, header a, a.rounded-full { min-height: 44px; }
+header nav a { display: inline-flex; align-items: center; }
+
+/* Consistency: type, corners, shadow, spacing, motion */
+.text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px; }
+.font-extrabold, .font-black, .section-label { font-weight: 700; }
+.display-font { font-weight: 800; }
+[class*="rounded-[2"], [class*="rounded-[30px]"], [class*="rounded-[34px]"] { border-radius: 24px; }
+[class*="rounded-[46%"] { border-radius: 46% 46% 24px 24px; }
+.rounded-2xl { border-radius: 12px; }
+[class*="shadow-["] { box-shadow: 0 8px 28px rgb(22 22 22 / .06); }
+:is(.p-5, .p-7):not([class*="md:p"], [class*="sm:p"]) { padding: 24px; }
+.mt-5:not([class*="md:mt"], [class*="sm:mt"]) { margin-top: 16px; }
+.mt-7:not([class*="md:mt"], [class*="sm:mt"]) { margin-top: 24px; }
+[class*="transition"] { transition-duration: 200ms; transition-timing-function: ease-out; }
+header a[href="/register"] { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+@media (prefers-reduced-motion: reduce) { [class*="transition"] { transition-duration: .01ms; } }
+a[href="/forgot-password"] { display: inline-flex; align-items: center; min-height: 44px; }
