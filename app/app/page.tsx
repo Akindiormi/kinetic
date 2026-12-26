@@ -66,6 +66,7 @@ export default async function MemberHomePage({
           <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
           <nav className="hidden items-center gap-6 text-[11px] font-bold text-black/55 md:flex"><Link href="/app/classes" className="transition hover:text-[#ee7640]">CLASSES</Link><Link href="/app/workouts" className="transition hover:text-[#ee7640]">WORKOUTS</Link><Link href="/app/membership" className="transition hover:text-[#ee7640]">MEMBERSHIP</Link></nav><div className="flex items-center gap-4"><Link href="/app/notifications" className="relative flex items-center gap-2 text-xs font-bold"><Bell size={16}/> UPDATES{(unreadNotifications ?? 0) > 0 && <span className="rounded-full bg-[#ee7640] px-2 py-1 text-[9px] text-white">{unreadNotifications}</span>}</Link><form action={signOut}><button className="flex items-center gap-2 text-xs font-bold"><LogOut size={16}/> SIGN OUT</button></form></div>
         </div>
+        <nav aria-label="Member menu" className="container-wide flex justify-between border-t border-black/10 text-xs font-bold md:hidden"><Link href="/app/classes">CLASSES</Link><Link href="/app/workouts">WORKOUTS</Link><Link href="/app/membership">MEMBERSHIP</Link></nav>
       </header>
 
       <div className="container-wide py-10 md:py-14">
