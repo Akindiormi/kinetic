@@ -95,26 +95,20 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="relative mx-auto flex h-[360px] w-full max-w-[540px] items-center justify-center md:h-[590px]">
-              <div className="absolute h-[290px] w-[290px] rounded-full border border-[#ee7640]/20 md:h-[450px] md:w-[450px]" />
-              <div className="absolute h-[245px] w-[245px] rounded-full bg-[#ee7640]/15 blur-3xl md:h-[390px] md:w-[390px]" />
-              <div className="relative flex h-[315px] w-[245px] rotate-[-4deg] flex-col justify-between overflow-hidden rounded-[46%_46%_24px_24px] border border-white/70 bg-gradient-to-br from-[#f9f7f2] via-[#d6d2ca] to-[#a9a49a] p-5 shadow-[0_30px_70px_rgba(22,22,22,.15)] md:h-[490px] md:w-[350px] md:p-7">
-                <div className="absolute inset-0 opacity-40" style={{ backgroundImage: "repeating-linear-gradient(115deg, transparent 0 22px, rgba(255,255,255,.55) 23px 24px)" }} />
-                <div className="relative flex items-center justify-between text-[9px] font-extrabold tracking-[.2em] text-black/45"><span>MOVE WITH PURPOSE</span><span>01 / 04</span></div>
-                <div className="relative -ml-2">
-                  <span className="display-font block text-[150px] font-black leading-[.8] tracking-[-.16em] text-[#161616]/90 md:text-[220px]">K<span className="text-[#ee7640]">.</span></span>
-                  <p className="ml-3 mt-5 text-[9px] font-extrabold uppercase tracking-[.25em] text-black/50 md:text-[10px]">Strength in every step</p>
-                </div>
-                <div className="relative flex items-end justify-between border-t border-black/15 pt-4">
-                  <span className="text-[9px] font-bold uppercase tracking-[.16em] text-black/45">Your training story<br />starts here.</span>
-                  <span className="display-font text-3xl font-black tracking-[-.1em] text-black/70">K/01</span>
-                </div>
-              </div>
-              <div className="absolute bottom-5 left-0 rounded-2xl border border-black/[0.05] bg-white/90 p-4 shadow-[0_14px_35px_rgba(22,22,22,.10)] backdrop-blur-xl sm:bottom-10">
-                <p className="display-font text-2xl font-black tracking-[-.08em]">01<span className="text-[#ee7640]">.</span></p>
-                <p className="mt-1 text-[9px] font-extrabold uppercase tracking-[.15em] text-black/45">One step at a time</p>
-              </div>
-              <div className="absolute right-0 top-8 hidden rounded-full border border-black/10 bg-white/60 px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.18em] text-black/50 sm:block">Progress, not pressure</div>
+            <div className="relative mx-auto w-full max-w-[540px] md:self-center">
+              <svg viewBox="0 0 400 460" role="img" aria-label="Athlete pressing a barbell overhead" className="w-full rounded-[24px]">
+                <rect width="400" height="460" fill="#161616" />
+                <circle cx="200" cy="205" r="150" fill="#ee7640" />
+                <g stroke="#faf9f7" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                  <path d="M50 105h300" strokeWidth="10" />
+                  <path d="M70 62v86M96 76v58M330 62v86M304 76v58" strokeWidth="18" />
+                  <path d="M140 108l12 68 48 24 48-24 12-68" strokeWidth="24" />
+                  <path d="M200 200v92" strokeWidth="52" />
+                  <path d="M188 292l-46 56 4 70M212 292l46 56-4 70" strokeWidth="32" />
+                </g>
+                <circle cx="200" cy="154" r="30" fill="#faf9f7" />
+                <text x="200" y="448" textAnchor="middle" fill="#faf9f7" fontSize="17" className="display-font">MOVE WITH PURPOSE.</text>
+              </svg>
             </div>
           </div>
           <div className="absolute bottom-5 right-7 hidden items-center gap-2 text-[9px] font-extrabold uppercase tracking-[.18em] text-black/35 md:flex"><span className="h-1.5 w-1.5 rounded-full bg-[#ee7640]" /> BUILT AROUND REAL LIFE</div>
@@ -141,11 +135,26 @@ export default async function HomePage() {
 
       <section id="coaching" className="container-wide pb-20 sm:pb-24 md:pb-32">
         <div className="grid overflow-hidden rounded-[28px] bg-[#161616] text-white md:grid-cols-[.92fr_1.08fr] md:rounded-[34px]">
-          <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden bg-[#ee7640] p-8 sm:min-h-[380px] md:min-h-[500px]">
-            <div className="absolute h-[280px] w-[280px] rounded-full border border-white/25 sm:h-[380px] sm:w-[380px]" />
-            <div className="absolute h-[220px] w-[220px] rounded-full border border-white/20 sm:h-[310px] sm:w-[310px]" />
-            <div className="display-font relative text-[145px] font-black leading-none tracking-[-.16em] text-white sm:text-[190px]">K<span className="text-black/20">.</span></div>
-            <span className="absolute bottom-7 left-7 text-[9px] font-extrabold uppercase tracking-[.2em] text-white/65">Built for your next level</span>
+          <div className="flex items-center justify-center bg-[#ee7640]">
+            <svg viewBox="0 0 400 320" role="img" aria-label="Coach guiding an athlete through a squat" className="w-full">
+              <circle cx="300" cy="120" r="150" fill="#faf9f7" opacity=".14" />
+              <path d="M20 284h360" stroke="#161616" strokeWidth="6" strokeLinecap="round" />
+              <g stroke="#161616" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                <path d="M80 118v80" strokeWidth="38" />
+                <path d="M74 198l-10 76M88 198l18 76" strokeWidth="22" />
+                <path d="M86 130l42 22 34-18" strokeWidth="15" />
+              </g>
+              <circle cx="80" cy="72" r="24" fill="#161616" />
+              <g stroke="#faf9f7" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                <path d="M262 140l-14 70" strokeWidth="38" />
+                <path d="M248 212l52 16-14 46M242 214l-34 24 8 36" strokeWidth="23" />
+                <path d="M260 150l38 4 2-30" strokeWidth="15" />
+              </g>
+              <circle cx="274" cy="96" r="24" fill="#faf9f7" />
+              <path d="M205 124h170" stroke="#161616" strokeWidth="8" strokeLinecap="round" />
+              <path d="M214 92v64M364 92v64" stroke="#161616" strokeWidth="16" strokeLinecap="round" />
+              <text x="20" y="312" fill="#161616" fontSize="13" className="display-font">BUILT FOR YOUR NEXT LEVEL.</text>
+            </svg>
           </div>
           <div className="flex flex-col justify-center px-7 py-10 sm:px-12 sm:py-14 md:px-16">
             <p className="section-label text-[#ee7640]">Coaching that sees you</p>
