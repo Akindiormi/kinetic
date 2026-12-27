@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Check, MoveUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 const classes = [
@@ -15,6 +15,34 @@ const steps = [
   ["03", "SHOW UP YOUR WAY", "Train in the gym or wherever life takes you."],
   ["04", "KEEP MOVING", "Get support that fits your routine."],
 ];
+
+const posters = [
+  ["YOUR", "COACH."], ["TRAIN", "TOGETHER."], ["LIFT", "STRONG."], ["MOVE", "FREE."],
+  ["FIND", "FOCUS."], ["MAKE A", "PLAN."], ["SHOW", "UP."], ["KEEP", "MOVING."],
+];
+const themes = [
+  { bg: "#161616", text: "#faf9f7", shape: "#ee7640" },
+  { bg: "#ee7640", text: "#161616", shape: "#161616" },
+  { bg: "#faf9f7", text: "#161616", shape: "#ee7640" },
+];
+
+function Shape({ kind, color, bg }: { kind: number; color: string; bg: string }) {
+  if (kind === 0) return <g fill={color}>{[1, 0.72, 0.6, 0.24].map((k, i) => <circle key={k} cx="345" cy="70" r={130 * k} fill={i % 2 ? bg : color} />)}</g>;
+  if (kind === 1) return <g fill={color}><rect x="215" y="118" width="170" height="10" rx="5" /><path d="M232 78h16v90h-16zM252 92h14v62h-14zM352 78h16v90h-16zM334 92h14v62h-14z" /></g>;
+  return <g fill={color}>{[40, 68, 98, 132, 170].map((h, i) => <rect key={h} x={212 + i * 34} y={205 - h} width="28" height={h} rx="7" />)}</g>;
+}
+
+function Poster({ index }: { index: number }) {
+  const t = themes[index % 3];
+  return (
+    <svg viewBox="0 0 400 225" role="img" aria-label={`KINETIC: ${posters[index].join(" ")}`} className="mb-4 aspect-video w-full rounded-2xl">
+      <rect width="400" height="225" fill={t.bg} />
+      <Shape kind={index % 3} color={t.shape} bg={t.bg} />
+      <text x="20" y="36" fill={t.text} fontSize="15" className="display-font">KINETIC.</text>
+      {posters[index].map((line, i) => <text key={line} x="20" y={164 + i * 32} fill={t.text} fontSize="25" className="display-font">{line}</text>)}
+    </svg>
+  );
+}
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -101,11 +129,7 @@ export default async function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {classes.map((item, i) => (
             <article key={item.title} className={`group relative overflow-hidden rounded-[24px] ${item.tone} p-4 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_35px_rgba(22,22,22,.09)] ${i % 2 === 1 ? "lg:mt-10" : ""}`}>
-              <div className="relative flex aspect-[4/4.5] items-center justify-center overflow-hidden rounded-[18px] border border-white/40 bg-gradient-to-br from-white/55 via-transparent to-black/[0.08]">
-                <span className="display-font select-none text-[125px] font-black leading-none tracking-[-.16em] text-black/[0.10] transition duration-500 group-hover:scale-110 md:text-[145px]">{item.mark}</span>
-                <span className="absolute left-4 top-4 text-[9px] font-extrabold tracking-[.18em] text-black/40">{item.number} / 04</span>
-                <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[#ee7640] text-white transition duration-300 group-hover:rotate-45"><MoveUpRight size={17} /></span>
-              </div>
+              <Poster index={i} />
               <div className="px-1 pb-2 pt-5">
                 <h3 className="text-[11px] font-extrabold tracking-[.08em]">{item.title}</h3>
                 <p className="mt-2 text-[11px] leading-5 text-black/55">{item.detail}</p>
@@ -141,7 +165,7 @@ export default async function HomePage() {
           {steps.map(([number, title, description]) => (
             <div key={number} className="group">
               <div className="flex items-center justify-between"><span className="display-font text-[12px] font-bold text-[#ee7640]">{number}</span><span className="h-px flex-1 bg-black/10 ml-4 transition group-hover:bg-[#ee7640]/50" /></div>
-              <div className="my-6 flex h-[62px] w-[62px] items-center justify-center rounded-full border border-black/10 text-xl transition duration-300 group-hover:border-[#ee7640] group-hover:bg-[#ee7640] group-hover:text-white"><MoveUpRight size={21} /></div>
+              <Poster index={4 + Number(number) - 1} />
               <h3 className="display-font text-[11px] font-black tracking-[-.03em]">{title}</h3>
               <p className="mt-3 max-w-[230px] text-[12px] leading-6 text-black/50">{description}</p>
             </div>
