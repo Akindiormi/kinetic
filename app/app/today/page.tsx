@@ -10,11 +10,13 @@ export default async function TodayPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [bookings, visits, assigned, sessions] = await Promise.all([
-    supabase.from("bookings").select("id,class_sessions(starts_at,classes(title,locations(name,timezone)))").eq("user_id", user.id).eq("status", "confirmed").limit(100),
+  const [bookings, visits, assigned, sessions, profile, setLogs] = await Promise.all([
+    supabase.from("bookings").select("id,class_sessions(starts_at,classes(title,locations(name,timezone)))").eq("user_id", user.id).in("status", ["confirmed", "attended"]).limit(100),
     supabase.from("check_ins").select("checked_in_at").eq("user_id", user.id).order("checked_in_at", { ascending: false }).limit(500),
     supabase.from("member_workout_assignments").select("id,workout_plans(title,duration_minutes)").eq("member_id", user.id).eq("status", "active"),
     supabase.from("member_workout_sessions").select("assignment_id,completed_at").eq("member_id", user.id).order("completed_at", { ascending: false }).limit(200),
+    supabase.from("profiles").select("created_at").eq("id", user.id).maybeSingle(),
+    supabase.from("workout_set_logs").select("id").eq("member_id", user.id).limit(1),
   ]);
 
   const now = new Date();
@@ -46,6 +48,18 @@ export default async function TodayPage() {
   const daysAway = lastVisit ? Math.floor((now.getTime() - Date.parse(lastVisit)) / 864e5) : 0;
   if (daysAway >= 7) reminders.push({ text: `It has been ${daysAway} days since your last visit. A short session counts.`, href: "/app/classes" });
 
+  // First 30 days: ticks itself from what the member has actually done.
+  const day = profile.data ? Math.floor((now.getTime() - Date.parse(profile.data.created_at)) / 864e5) + 1 : 99;
+  const visitCount = visits.data?.length ?? 0;
+  const steps = [
+    { text: "Check in for the first time", done: visitCount >= 1, href: "/app/attendance" },
+    { text: "Log your first workout", done: Boolean(sessions.data?.length || setLogs.data?.length), href: "/app/workouts" },
+    { text: "Book your first class", done: Boolean(bookings.data?.length), href: "/app/classes" },
+    { text: "Visit 4 times", done: visitCount >= 4, href: "/app/attendance" },
+    { text: "Visit 8 times", done: visitCount >= 8, href: "/app/attendance" },
+  ];
+  const doneCount = steps.filter((x) => x.done).length;
+
   const card = "mt-4 block rounded-[24px] p-6";
   return (
     <main className="min-h-screen bg-[#faf9f7] px-4 pb-28 pt-8 text-[#161616]">
@@ -56,6 +70,19 @@ export default async function TodayPage() {
         {reminders.map((r) => (
           <Link key={r.text} href={r.href} role="status" className="mt-4 block rounded-[24px] border-2 border-[#ee7640] bg-white p-4 text-sm font-bold">{r.text}</Link>
         ))}
+
+        {day <= 30 && doneCount < steps.length && (
+          <section className={`${card} bg-white`}>
+            <p className="text-xs font-bold">YOUR FIRST 30 DAYS · DAY {day}</p>
+            <p className="display-font mt-2 text-xl">{doneCount} of {steps.length} done</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10"><div className="h-full bg-[#ee7640]" style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>
+            <ul className="mt-3">
+              {steps.map((x) => (
+                <li key={x.text}><Link href={x.href} className={`flex min-h-11 items-center gap-3 text-sm font-bold ${x.done ? "text-black/60 line-through" : ""}`}><span aria-hidden className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#161616] ${x.done ? "bg-[#161616] text-white" : ""}`}>{x.done ? "✓" : ""}</span>{x.text}<span className="sr-only">{x.done ? "(done)" : "(to do)"}</span></Link></li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className={`${card} bg-[#161616] text-white`}>
           <p className="text-xs font-bold text-[#ee7640]">STREAK</p>
