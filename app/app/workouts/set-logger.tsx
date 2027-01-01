@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 type SetRow = { id: string; performed_on: string; set_number: number; weight_kg: number; reps: number };
 const today = () => new Date().toLocaleDateString("en-CA");
 const label = (s: SetRow) => `${Number(s.weight_kg)} kg × ${s.reps}`;
+// Heavier wins; at the same weight, more reps wins.
+const beats = (a: SetRow, b: SetRow) => Number(a.weight_kg) > Number(b.weight_kg) || (Number(a.weight_kg) === Number(b.weight_kg) && a.reps > b.reps);
+const bestOf = (list: SetRow[]) => list.reduce<SetRow | undefined>((best, s) => (!best || beats(s, best) ? s : best), undefined);
 
 export function SetLogger({ exerciseId }: { exerciseId: string }) {
   const [rows, setRows] = useState<SetRow[]>([]);
@@ -17,7 +20,7 @@ export function SetLogger({ exerciseId }: { exerciseId: string }) {
   const load = useCallback(async () => {
     const { data, error: failed } = await createClient().from("workout_set_logs")
       .select("id,performed_on,set_number,weight_kg,reps").eq("exercise_id", exerciseId)
-      .order("performed_on", { ascending: false }).order("set_number").limit(100);
+      .order("performed_on", { ascending: false }).order("set_number").limit(1000);
     setBusy(false);
     if (failed) return setError("Could not load your sets.");
     const all = (data ?? []) as SetRow[];
@@ -37,6 +40,16 @@ export function SetLogger({ exerciseId }: { exerciseId: string }) {
   const todays = rows.filter((s) => s.performed_on === today());
   const earlier = rows.filter((s) => s.performed_on !== today());
   const last = earlier.filter((s) => s.performed_on === earlier[0]?.performed_on);
+
+  const best = bestOf(rows);
+  const todayBest = bestOf(todays);
+  const oldBest = bestOf(earlier);
+  const isRecord = todayBest && oldBest && beats(todayBest, oldBest);
+
+  const days = [...new Set(rows.map((s) => s.performed_on))].slice(0, 10).reverse();
+  const weighted = rows.some((s) => Number(s.weight_kg) > 0);
+  const values = days.map((d) => { const s = bestOf(rows.filter((r) => r.performed_on === d))!; return weighted ? Number(s.weight_kg) : s.reps; });
+  const top = Math.max(1, ...values);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -60,6 +73,22 @@ export function SetLogger({ exerciseId }: { exerciseId: string }) {
   return (
     <div className="mt-3 border-t border-black/10 pt-3">
       {last.length > 0 && <p className="text-xs text-black/60">Last time: {last.map(label).join(", ")}</p>}
+      {best && <p className="mt-1 text-xs font-bold">Best: {label(best)}</p>}
+      {isRecord && <p role="status" className="mt-2 inline-block rounded-full bg-[#ee7640] px-3 py-1 text-xs font-bold text-[#161616]">New record!</p>}
+      {days.length > 1 && (
+        <figure className="mt-3">
+          <figcaption className="text-xs text-black/60">Best {weighted ? "weight (kg)" : "reps"} per day</figcaption>
+          <div className="mt-2 flex h-28 items-end gap-1">
+            {values.map((v, i) => (
+              <div key={days[i]} className="flex h-full min-w-0 max-w-12 flex-1 flex-col justify-end text-center text-xs">
+                <span>{v}</span>
+                <span className={`mt-1 block rounded-t-md ${i === values.length - 1 ? "bg-[#ee7640]" : "bg-[#161616]"}`} style={{ height: `${Math.max(4, (v / top) * 70)}%` }} />
+                <span className="mt-1 text-black/60">{Number(days[i].slice(8))}/{Number(days[i].slice(5, 7))}</span>
+              </div>
+            ))}
+          </div>
+        </figure>
+      )}
       {todays.map((s) => (
         <p key={s.id} className="mt-2 flex items-center justify-between text-sm font-bold">
           <span>Set {s.set_number}: {label(s)}</span>
