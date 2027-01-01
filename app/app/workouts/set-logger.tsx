@@ -16,6 +16,9 @@ export function SetLogger({ exerciseId }: { exerciseId: string }) {
   const [reps, setReps] = useState("");
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const [rest, setRest] = useState(60);
+  const [endsAt, setEndsAt] = useState(0);
+  const [left, setLeft] = useState(0);
 
   const load = useCallback(async () => {
     const { data, error: failed } = await createClient().from("workout_set_logs")
@@ -36,6 +39,23 @@ export function SetLogger({ exerciseId }: { exerciseId: string }) {
     const timer = setTimeout(load, 0);
     return () => clearTimeout(timer);
   }, [load]);
+
+  useEffect(() => {
+    createClient().from("workout_exercises").select("rest_seconds").eq("id", exerciseId).maybeSingle()
+      .then(({ data }) => { if (data?.rest_seconds != null) setRest(data.rest_seconds); });
+  }, [exerciseId]);
+
+  // Count from the end time, so the timer stays right after the phone sleeps.
+  useEffect(() => {
+    if (!endsAt) return;
+    const tick = setInterval(() => setLeft(Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))), 250);
+    return () => clearInterval(tick);
+  }, [endsAt]);
+
+  function startRest(seconds: number) {
+    setLeft(seconds);
+    setEndsAt(seconds > 0 ? Date.now() + seconds * 1000 : 0);
+  }
 
   const todays = rows.filter((s) => s.performed_on === today());
   const earlier = rows.filter((s) => s.performed_on !== today());
@@ -59,6 +79,7 @@ export function SetLogger({ exerciseId }: { exerciseId: string }) {
       set_number: Math.max(0, ...todays.map((s) => s.set_number)) + 1,
     });
     if (failed) { setBusy(false); return setError("Set not saved. Please try again."); }
+    startRest(rest);
     await load();
   }
 
@@ -100,6 +121,13 @@ export function SetLogger({ exerciseId }: { exerciseId: string }) {
         <label className="text-xs font-bold">Reps<input className={input} type="number" inputMode="numeric" min="1" max="1000" required value={reps} onChange={(e) => setReps(e.target.value)} /></label>
         <button disabled={busy} className="h-12 rounded-full bg-[#161616] px-5 text-sm font-bold text-white disabled:opacity-50">Save</button>
       </form>
+      {endsAt > 0 && (
+        <div className="mt-3 flex items-center gap-2 rounded-2xl bg-[#161616] p-3 text-white">
+          <p role="status" className="flex-1 text-sm font-bold">{left > 0 ? <>Rest <span className="text-2xl tabular-nums text-[#ee7640]">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span></> : "Rest over. Next set!"}</p>
+          {left > 0 && <button type="button" onClick={() => startRest(left + 15)} className="rounded-full bg-white/10 px-4 text-xs font-bold">+15s</button>}
+          <button type="button" onClick={() => startRest(0)} className="rounded-full bg-white/10 px-4 text-xs font-bold">{left > 0 ? "Skip" : "Close"}</button>
+        </div>
+      )}
       {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}
     </div>
   );
