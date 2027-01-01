@@ -110,7 +110,7 @@ export default async function PlatformAdminPage({ searchParams }: { searchParams
           {shown.length ? shown.map((g) => (
             <article key={g.id} className={`${card} mt-3 flex items-center gap-4`}>
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[#ee7640] text-sm font-bold">{g.name.slice(0, 2).toUpperCase()}</span>
-              <div className="min-w-0"><p className="truncate font-bold">{g.name}</p><p className="truncate text-sm text-black/60">{g.address || "No address"}</p><p className="mt-1 text-xs font-bold">{g.is_active ? "Active" : "Paused"}</p></div>
+              <div className="min-w-0"><p className="truncate font-bold">{g.name}</p><p className="truncate text-sm text-black/60">{(typeof g.address === "string" ? g.address : Object.values(g.address ?? {}).filter(Boolean).join(", ")) || "No address"}</p><p className="mt-1 text-xs font-bold">{g.is_active ? "Active" : "Paused"}</p></div>
             </article>
           )) : <p className={`${card} mt-3 text-sm text-black/60`}>{gyms.error ? "Could not load gyms." : "No gyms here yet."}</p>}
         </section>
