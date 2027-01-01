@@ -35,12 +35,27 @@ export default async function TodayPage() {
   for (let w = weeks.has(thisWeek) ? thisWeek : thisWeek - 1; weeks.has(w); w--) streak++;
   const thisWeekVisits = (visits.data ?? []).filter((v) => week(new Date(v.checked_in_at)) === thisWeek).length;
 
+  // In-app reminders, worked out each time the screen opens.
+  const reminders: { text: string; href: string }[] = [];
+  const hoursToClass = next ? (Date.parse(next.starts_at) - now.getTime()) / 36e5 : Infinity;
+  if (hoursToClass <= 24) {
+    const mins = Math.max(1, Math.round(hoursToClass * 60));
+    reminders.push({ text: `${next?.classes?.title ?? "Your class"} starts in ${mins < 60 ? `${mins} min` : `${Math.round(mins / 60)} h`}.`, href: "/app/bookings" });
+  }
+  const lastVisit = visits.data?.[0]?.checked_in_at;
+  const daysAway = lastVisit ? Math.floor((now.getTime() - Date.parse(lastVisit)) / 864e5) : 0;
+  if (daysAway >= 7) reminders.push({ text: `It has been ${daysAway} days since your last visit. A short session counts.`, href: "/app/classes" });
+
   const card = "mt-4 block rounded-[24px] p-6";
   return (
     <main className="min-h-screen bg-[#faf9f7] px-4 pb-28 pt-8 text-[#161616]">
       <div className="mx-auto max-w-md">
         <Link href="/" className="display-font text-xl">KINETIC<span className="text-[#ee7640]">.</span></Link>
         <h1 className="mt-8 text-4xl tracking-tight">Your <strong>today.</strong></h1>
+
+        {reminders.map((r) => (
+          <Link key={r.text} href={r.href} role="status" className="mt-4 block rounded-[24px] border-2 border-[#ee7640] bg-white p-4 text-sm font-bold">{r.text}</Link>
+        ))}
 
         <section className={`${card} bg-[#161616] text-white`}>
           <p className="text-xs font-bold text-[#ee7640]">STREAK</p>
