@@ -8,8 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type Item = [label: string, href: string];
 const site: Item[] = [["Home", "/"], ["Classes", "/classes"], ["Coaches", "/coaches"], ["Schedule", "/schedule"], ["Membership", "/pricing"], ["Pro shop", "/shop"], ["Reviews", "/reviews"], ["About", "/about"], ["Contact", "/contact"], ["Sign in", "/login"], ["Create account", "/register"]];
-const member: Item[] = [["Home", "/app"], ["Today", "/app/today"], ["Classes", "/app/classes"], ["Bookings", "/app/bookings"], ["Workouts", "/app/workouts"], ["Membership", "/app/membership"], ["Attendance", "/app/attendance"], ["Nutrition", "/app/nutrition"], ["Community", "/app/community"], ["Shout-outs", "/app/shout-outs"], ["Learn", "/app/learn"], ["Ask trainer", "/app/ask-trainer"], ["Notifications", "/app/notifications"]];
-const admin: Item[] = [["Admin home", "/app/admin"], ["My day", "/app/today"], ["Management", "/app/management"], ["Who’s slipping", "/app/management/slipping"], ["Members", "/app/management/members"], ["Classes", "/app/management/classes"], ["Memberships", "/app/management/memberships"], ["Team", "/app/management/team"], ["Check-in", "/app/management/check-in"], ["Reports", "/app/management/reports"], ["Shop", "/app/management/shop"], ["Learning", "/app/management/learning"], ["Testimonials", "/app/management/testimonials"], ["Public profile", "/app/management/public-profile"], ["Shout-outs", "/app/shout-outs"], ["View website", "/"]];
+const member: Item[] = [["Home", "/app"], ["Today", "/app/today"], ["Classes", "/app/classes"], ["Bookings", "/app/bookings"], ["Workouts", "/app/workouts"], ["Membership", "/app/membership"], ["Attendance", "/app/attendance"], ["Nutrition", "/app/nutrition"], ["Community", "/app/community"], ["Shout-outs", "/app/shout-outs"], ["Events", "/app/events"], ["Learn", "/app/learn"], ["Ask trainer", "/app/ask-trainer"], ["Notifications", "/app/notifications"]];
+const admin: Item[] = [["Admin home", "/app/admin"], ["My day", "/app/today"], ["Management", "/app/management"], ["Who’s slipping", "/app/management/slipping"], ["Members", "/app/management/members"], ["Classes", "/app/management/classes"], ["Memberships", "/app/management/memberships"], ["Team", "/app/management/team"], ["Check-in", "/app/management/check-in"], ["Reports", "/app/management/reports"], ["Shop", "/app/management/shop"], ["Learning", "/app/management/learning"], ["Testimonials", "/app/management/testimonials"], ["Public profile", "/app/management/public-profile"], ["Shout-outs", "/app/shout-outs"], ["Events", "/app/events"], ["View website", "/"]];
 
 export function MobileMenu() {
   const path = usePathname();
@@ -54,3 +54,4 @@ function Sheet({ path }: { path: string }) {
     </div>
   );
 }
+
