@@ -16,6 +16,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
   const isRegister = mode === "register";
   const recoveryError = searchParams.get("error") === "recovery"
     ? searchParams.get("reason")
@@ -91,28 +92,36 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     }
   }
 
-  return (
-    <div className="w-full max-w-[460px]">
-      <Link href="/" className="display-font text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
-      <p className="section-label mt-16 text-[#ee7640]">{isRegister ? "START YOUR JOURNEY" : "WELCOME BACK"}</p>
-      <h1 className="display-font mt-4 text-4xl font-black leading-[1.05] tracking-[-.07em] md:text-5xl">{isRegister ? <>MAKE YOUR<br />MOVE.</> : <>GOOD TO<br />SEE YOU.</>}</h1>
-      <p className="mt-5 text-sm leading-6 text-black/55">{isRegister ? "Create an account to keep your fitness experience connected." : "Sign in to continue to your KINETIC space."}</p>
+  const field = "mt-2 h-14 w-full rounded-xl border border-black/10 bg-[#faf9f7] px-4 text-base font-normal outline-none focus:border-[#ee7640]";
 
-      {recoveryErrorMessage && <p role="alert" className="mt-6 rounded-xl bg-[#ee7640]/10 p-4 text-sm leading-6 text-[#8b3d1e]">{recoveryErrorMessage}</p>}
-      <form onSubmit={handleSubmit} className="mt-9 space-y-4">
-        {isRegister && <label className="block text-xs font-bold">FULL NAME<input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-4 text-sm outline-none transition focus:border-[#ee7640]" placeholder="Your name" /></label>}
-        <label className="block text-xs font-bold">EMAIL ADDRESS<input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-4 text-sm outline-none transition focus:border-[#ee7640]" placeholder="you@example.com" /></label>
-        <label className="block text-xs font-bold">PASSWORD<input required minLength={8} type="password" autoComplete={isRegister ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-4 text-sm outline-none transition focus:border-[#ee7640]" placeholder="At least 8 characters" /></label>
-        {message && <p role="status" className="rounded-xl bg-[#ee7640]/10 p-4 text-sm leading-6 text-[#8b3d1e]">{message}</p>}
-        <button disabled={busy} className="orange-button pill flex w-full items-center justify-center gap-3 px-6 py-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60">
-          {busy ? <LoaderCircle className="animate-spin" size={17}/> : null}
-          {busy ? "PLEASE WAIT" : isRegister ? "CREATE ACCOUNT" : "SIGN IN"}
-          {!busy && <ArrowUpRight size={17}/>}
-        </button>
-      </form>
-      {!isRegister && <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2"><Link href="/forgot-password" className="text-xs font-bold text-black/60 underline decoration-[#ee7640] underline-offset-4">Forgot password?</Link><button type="button" disabled={busy} onClick={resendConfirmation} className="text-xs font-bold text-black/60 underline decoration-[#ee7640] underline-offset-4 disabled:opacity-50">Resend confirmation email</button></div>}
-      <p className="mt-7 text-sm text-black/55">{isRegister ? "Already have an account?" : "New to KINETIC?"} <Link className="font-bold text-black underline decoration-[#ee7640] underline-offset-4" href={isRegister ? "/login" : "/register"}>{isRegister ? "Sign in" : "Create an account"}</Link></p>
-      <p className="mt-10 text-xs leading-5 text-black/40">By continuing, you agree to the gym’s applicable terms and privacy notice. These will be published here once approved by the gym owner.</p>
+  return (
+    <div className="w-full max-w-[440px]">
+      <Link href="/" className="display-font inline-block text-2xl font-black tracking-[-.09em]">KINETIC<span className="text-[#ee7640]">.</span></Link>
+      <h1 className="mt-8 text-4xl tracking-tight">{isRegister ? <>Make your <strong>move.</strong></> : <>Good to <strong>see you.</strong></>}</h1>
+      <p className="mt-2 text-sm text-black/60">{isRegister ? "Create your account in under a minute." : "Sign in to your KINETIC space."}</p>
+
+      <nav aria-label="Account" className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-black/5 p-1 text-center text-sm font-bold">
+        {(["login", "register"] as const).map((m) => <Link key={m} href={`/${m}`} aria-current={m === mode ? "page" : undefined} className={`flex h-11 items-center justify-center rounded-full ${m === mode ? "bg-[#161616] text-white" : ""}`}>{m === "login" ? "Sign in" : "Create account"}</Link>)}
+      </nav>
+
+      <div className="mt-4 rounded-[24px] bg-white p-6 shadow-[0_8px_28px_rgba(22,22,22,.06)]">
+        {recoveryErrorMessage && <p role="alert" className="mb-4 rounded-xl bg-[#ee7640]/10 p-4 text-sm text-[#8b3d1e]">{recoveryErrorMessage}</p>}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {isRegister && <label className="block text-sm font-bold">Full name<input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={field} placeholder="Your name" /></label>}
+          <label className="block text-sm font-bold">Email<input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} placeholder="you@example.com" /></label>
+          <div className="relative">
+            <label className="block text-sm font-bold">Password<input required minLength={8} type={show ? "text" : "password"} autoComplete={isRegister ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={`${field} pr-20`} placeholder="At least 8 characters" /></label>
+            <button type="button" onClick={() => setShow(!show)} className="absolute bottom-1.5 right-2 px-3 text-sm font-bold">{show ? "Hide" : "Show"}</button>
+          </div>
+          {!isRegister && <Link href="/forgot-password" className="text-sm font-bold underline decoration-[#ee7640] underline-offset-4">Forgot password?</Link>}
+          {message && <p role="status" className="rounded-xl bg-[#ee7640]/10 p-4 text-sm text-[#8b3d1e]">{message}</p>}
+          <button disabled={busy} className="orange-button pill flex h-14 w-full items-center justify-center gap-3 text-base font-bold disabled:opacity-60">
+            {busy ? <><LoaderCircle className="animate-spin" size={18} />Please wait</> : <>{isRegister ? "Create account" : "Sign in"}<ArrowUpRight size={18} /></>}
+          </button>
+        </form>
+      </div>
+      {!isRegister && <button type="button" disabled={busy} onClick={resendConfirmation} className="mt-3 w-full text-sm text-black/60 underline underline-offset-4">Resend confirmation email</button>}
+      <p className="mt-6 text-center text-xs leading-5 text-black/60">By continuing, you agree to the gym’s applicable terms and privacy notice. These will be published here once approved by the gym owner.</p>
     </div>
   );
 }

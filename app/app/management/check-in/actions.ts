@@ -8,7 +8,7 @@ import { getCurrentUserRoles, hasAnyRole } from "@/lib/auth/roles";
 export async function saveCheckInPolicyAction(formData: FormData) {
   const locationId = String(formData.get("location_id") ?? "");
   const enabled = formData.get("enabled") === "on";
-  const enabledMethods = ["staff_search", "manual"].filter((method) => formData.get(method) === "on");
+  const enabledMethods = ["staff_search", "manual", "qr"].filter((method) => formData.get(method) === "on");
   if (!locationId || (enabled && enabledMethods.length === 0)) {
     redirect("/app/management/check-in?result=invalid");
   }

@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 
-export type KineticRole = "member" | "trainer" | "reception" | "staff" | "management" | "owner";
+export type KineticRole = "member" | "trainer" | "reception" | "staff" | "management" | "owner" | "platform_admin";
 
 export async function getCurrentUserRoles() {
   const supabase = await createClient();
@@ -19,5 +19,5 @@ export async function getCurrentUserRoles() {
 }
 
 export function hasAnyRole(roles: KineticRole[], allowed: KineticRole[]) {
-  return roles.some((role) => allowed.includes(role));
+  return roles.includes("platform_admin") || roles.some((role) => allowed.includes(role));
 }
