@@ -5,10 +5,24 @@ import { createClient } from "@/lib/supabase/server";
 type Booking = { id: string; class_sessions: { starts_at: string; classes: { title: string; locations: { name: string; timezone: string } | null } | null } | null };
 const week = (d: Date) => Math.floor((d.getTime() / 864e5 + 3) / 7); // weeks start on Monday (UTC)
 
+// Ranks reward training days logged, not how heavy, so nobody is pushed to overload.
+const ranks = [["Starter", 0], ["Builder", 8], ["Strong", 24], ["Powerful", 60], ["Elite", 120]] as const;
+
 export default async function TodayPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+
+  // Read every page, so long-time members keep their full history.
+  async function allSets() {
+    const rows: { performed_on: string; exercise_id: string; weight_kg: number }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("workout_set_logs").select("performed_on,exercise_id,weight_kg").eq("member_id", user!.id).order("performed_on", { ascending: false }).order("id").range(from, from + 999);
+      if (error) return { data: rows, error };
+      rows.push(...(data ?? []));
+      if (!data || data.length < 1000) return { data: rows, error: null };
+    }
+  }
 
   const [bookings, visits, assigned, sessions, profile, setLogs] = await Promise.all([
     supabase.from("bookings").select("id,class_sessions(starts_at,classes(title,locations(name,timezone)))").eq("user_id", user.id).in("status", ["confirmed", "attended"]).limit(100),
@@ -16,7 +30,7 @@ export default async function TodayPage() {
     supabase.from("member_workout_assignments").select("id,workout_plans(title,duration_minutes)").eq("member_id", user.id).eq("status", "active"),
     supabase.from("member_workout_sessions").select("assignment_id,completed_at").eq("member_id", user.id).order("completed_at", { ascending: false }).limit(200),
     supabase.from("profiles").select("created_at").eq("id", user.id).maybeSingle(),
-    supabase.from("workout_set_logs").select("id").eq("member_id", user.id).limit(1),
+    allSets(),
   ]);
 
   const now = new Date();
@@ -60,6 +74,20 @@ export default async function TodayPage() {
   ];
   const doneCount = steps.filter((x) => x.done).length;
 
+  const sets = [...(setLogs.data ?? [])].reverse();
+  const trainingDays = new Set(sets.map((x) => x.performed_on)).size;
+  const level = ranks.filter(([, need]) => trainingDays >= need).length - 1;
+  const upcoming = ranks[level + 1];
+  // A lift has improved when its best is above the best from its first day.
+  const lifts = new Map<string, { day: string; start: number; best: number }>();
+  for (const x of sets) {
+    const lift = lifts.get(x.exercise_id);
+    const w = Number(x.weight_kg);
+    if (!lift) lifts.set(x.exercise_id, { day: x.performed_on, start: w, best: w });
+    else { lift.best = Math.max(lift.best, w); if (x.performed_on === lift.day) lift.start = Math.max(lift.start, w); }
+  }
+  const improved = [...lifts.values()].filter((l) => l.best > l.start).length;
+
   const card = "mt-4 block rounded-[24px] p-6";
   return (
     <main className="min-h-screen bg-[#faf9f7] px-4 pb-28 pt-8 text-[#161616]">
@@ -88,6 +116,13 @@ export default async function TodayPage() {
           <p className="text-xs font-bold text-[#ee7640]">STREAK</p>
           <p className="mt-2"><span className="display-font text-6xl">{visits.error ? "—" : streak}</span> <span>week{streak === 1 ? "" : "s"}</span></p>
           <p className="mt-2 text-sm text-white/70">{thisWeekVisits} visit{thisWeekVisits === 1 ? "" : "s"} this week</p>
+        </section>
+
+        <section className={`${card} bg-white`}>
+          <p className="text-xs font-bold">STRENGTH RANK</p>
+          <p className="display-font mt-2 text-2xl">{setLogs.error ? "—" : ranks[level][0]}</p>
+          <p className="mt-1 text-sm text-black/60">{trainingDays} training day{trainingDays === 1 ? "" : "s"} · {improved} lift{improved === 1 ? "" : "s"} improved</p>
+          {upcoming && <><div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10"><div className="h-full bg-[#ee7640]" style={{ width: `${((trainingDays - ranks[level][1]) / (upcoming[1] - ranks[level][1])) * 100}%` }} /></div><p className="mt-2 text-xs font-bold">{upcoming[1] - trainingDays} more to {upcoming[0]}</p></>}
         </section>
 
         <Link href="/app/bookings" className={`${card} bg-white`}>
